@@ -82,21 +82,60 @@ describe('seeded post bodies', () => {
 describe('the Gemini 4 Neon post', () => {
   const post = posts.find((candidate) => candidate.slug === NEON_SLUG);
 
-  it('is seeded as published, with the timestamps the production admin stamped', () => {
+  it('is seeded as published, with the publish timestamp and SEO metadata revision timestamp', () => {
     expect(post?.status).toBe('PUBLISHED');
-    expect(post).toMatchObject({publishedAt: '2026-11-22T14:04:58.003Z', updatedAt: '2026-11-22T14:04:58.005Z'});
+    expect(post).toMatchObject({publishedAt: '2026-11-22T14:04:58.003Z', updatedAt: '2026-11-29T04:59:30.000Z'});
   });
 
   it('carries the agreed title, tag and excerpt', () => {
-    expect(post?.title).toBe('Gemini 4 Neon for developers: which Gemini 4 model to pick, and what it really costs');
+    expect(post?.title).toBe('Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks');
     expect(post?.tag).toBe('AI workflow');
     expect(post?.excerpt).toBe(
-      "Google shipped four Gemini 4 models in six weeks. What Neon costs per task next to Hydrogen and Carbon, what changes in your code when you switch, what developers on Hacker News make of it, and which one I'd point a project at.",
+      'Gemini 4 Neon ($3/$15, paid tier only) vs Carbon, Hydrogen and Argon: per-task cost, coding benchmarks, API changes and which Gemini 4 model to pick.',
     );
   });
 
   it('has a body file at its slug', () => {
     expect(existsSync(bodyPath(NEON_SLUG))).toBe(true);
+  });
+});
+
+describe('Gemini 4 SEO metadata migration', () => {
+  const sql = readFileSync(new URL('../../prisma/migrations/20261129045930_post_gemini_4_seo_metadata/migration.sql', import.meta.url), 'utf8');
+  const unquote = (value: string) => value.replaceAll("''", "'");
+  const updates = [
+    ...sql.matchAll(
+      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = TIMESTAMP '([^']+)'\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
+    ),
+  ].map(([, field, to = '', updatedAt = '', slug = '', from = '']) => ({
+    field: field as 'title' | 'excerpt',
+    from: unquote(from),
+    to: unquote(to),
+    updatedAt: `${updatedAt.replace(' ', 'T')}.000Z`,
+    slug,
+  }));
+
+  const previousMetadata: Record<string, {title: string; excerpt: string}> = {
+    'gemini-4-neon-developer-guide': {
+      title: 'Gemini 4 Neon for developers: which Gemini 4 model to pick, and what it really costs',
+      excerpt:
+        "Google shipped four Gemini 4 models in six weeks. What Neon costs per task next to Hydrogen and Carbon, what changes in your code when you switch, what developers on Hacker News make of it, and which one I'd point a project at.",
+    },
+    'gemini-4-hydrogen-developer-guide': {
+      title: "Gemini 4 Hydrogen for developers: performance, cost, and how I'd use it",
+      excerpt:
+        "How fast Google's Gemini 4 Hydrogen really is, what it costs next to 3.8 Flash, Claude Haiku 5.5 and Sonnet 5.5, what developers on Hacker News and X make of it, and how I'd wire it into a Next.js app with the AI SDK.",
+    },
+  };
+
+  it('guards on the previous values and updates both Gemini 4 guides to match their seeded title, excerpt and updatedAt', () => {
+    expect(updates).toHaveLength(4);
+    for (const {slug, field, from, to, updatedAt} of updates) {
+      expect(from, `${slug} previous ${field}`).toBe(previousMetadata[slug]?.[field]);
+      const seeded = posts.find((candidate) => candidate.slug === slug);
+      expect(seeded?.[field], `${slug} ${field}`).toBe(to);
+      expect(seeded?.updatedAt, `${slug} updatedAt`).toBe(updatedAt);
+    }
   });
 });
 

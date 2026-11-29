@@ -222,6 +222,17 @@ test('the title suffix on an inner page is the name', async ({page}) => {
   expect(html).toContain(`<title>Blog · ${BRAND}</title>`);
 });
 
+test('a post title of 60 characters or fewer keeps the brand suffix', async ({page}) => {
+  const html = (await (await page.goto('/writing/gemini-4-neon-developer-guide'))?.text()) ?? '';
+  expect(html).toContain(`<title>Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks · ${BRAND}</title>`);
+});
+
+test('a post title over 60 characters omits the brand suffix', async ({page}) => {
+  const html = (await (await page.goto('/writing/gpt-6-2-astra-sol-developer-guide'))?.text()) ?? '';
+  expect(html).toContain('<title>GPT-6.2 Astra and Sol for developers: when Astra is worth 4x Sol, and what changes in the Responses API</title>');
+  expect(content(html, 'property="og:site_name"')).toContain(`content="${BRAND}"`);
+});
+
 test('the header and footer carry the name', async ({page}) => {
   await page.goto('/');
   await expect(page.getByRole('banner').getByRole('link', {name: BRAND})).toBeVisible();

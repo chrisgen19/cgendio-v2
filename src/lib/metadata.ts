@@ -1,11 +1,15 @@
 import type {Metadata} from 'next';
 
 /**
- * The brand, used for og:site_name, the title suffix, applicationName, the header logo, the footer and the RSS channel.
- * The name, not the domain: people search for a person (#81 Phase A). The domain stays discoverable as the WebSite
- * node's alternateName in src/lib/structured-data.ts.
+ * The brand, used for og:site_name, the title suffix (for routes that fit within MAX_SERP_TITLE), applicationName, the
+ * header logo, the footer and the RSS channel. The name, not the domain: people search for a person (#81 Phase A). The
+ * domain stays discoverable as the WebSite node's alternateName in src/lib/structured-data.ts.
  */
 export const SITE_NAME = 'Chris Diomampo';
+/** Suffix appended to inner-page `<title>` values by the root layout's title template. */
+export const TITLE_SUFFIX = ` · ${SITE_NAME}`;
+/** Root layout `<title>` template (`%s · Chris Diomampo`). */
+export const TITLE_TEMPLATE = `%s${TITLE_SUFFIX}`;
 /** The RSS feed, at the same path as the previous site so existing subscribers keep working. */
 export const FEED_PATH = '/feed.xml';
 /** Word for word the previous site's keyword-led description, which it ranks on (#81 Phase A). */
@@ -28,6 +32,16 @@ export const OG_CARD_ID = 'card';
 
 /** The share card image of a post or case study page, e.g. `/writing/<slug>/opengraph-image/card`. */
 export const ogCardPath = (pagePath: string) => `${pagePath}/opengraph-image/${OG_CARD_ID}`;
+
+/** A post title longer than this is cut off by Google before the brand suffix would show. */
+export const MAX_SERP_TITLE = 60;
+
+/**
+ * Drops `TITLE_SUFFIX` via `{absolute}` only when the post title alone is longer than `MAX_SERP_TITLE`, so every
+ * other post keeps the brand in its `<title>` (#81). Brand attribution on the long ones still comes from `WebSite`
+ * JSON-LD and `og:site_name`.
+ */
+export const postTitle = (title: string): string | {absolute: string} => (title.length > MAX_SERP_TITLE ? {absolute: title} : title);
 
 type PageMetadataInput = {
   /** A plain title goes through the root template ("Blog · Chris Diomampo"); `{absolute}` skips it. */
