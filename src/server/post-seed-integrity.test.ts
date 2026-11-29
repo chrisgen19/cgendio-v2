@@ -86,14 +86,32 @@ describe('the Gemini 4 Neon post', () => {
   });
 
   it('carries the agreed title, tag and excerpt', () => {
-    expect(post?.title).toBe('Gemini 4 Neon for developers: which Gemini 4 model to pick, and what it really costs');
+    expect(post?.title).toBe('Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks');
     expect(post?.tag).toBe('AI workflow');
     expect(post?.excerpt).toBe(
-      "Google shipped four Gemini 4 models in six weeks. What Neon costs per task next to Hydrogen and Carbon, what changes in your code when you switch, what developers on Hacker News make of it, and which one I'd point a project at.",
+      'Gemini 4 Neon ($3/$15, paid tier only) vs Carbon, Hydrogen and Argon: per-task cost, coding benchmarks, API changes and which Gemini 4 model to pick.',
     );
   });
 
   it('has a body file at its slug', () => {
     expect(existsSync(bodyPath(NEON_SLUG))).toBe(true);
+  });
+});
+
+describe('Gemini 4 SEO metadata migration', () => {
+  const sql = readFileSync(new URL('../../prisma/migrations/20261129045930_post_gemini_4_seo_metadata/migration.sql', import.meta.url), 'utf8');
+  const unquote = (value: string) => value.replaceAll("''", "'");
+  const updates = [
+    ...sql.matchAll(
+      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = CURRENT_TIMESTAMP\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
+    ),
+  ].map(([, field, to = '', slug = '']) => ({field: field as 'title' | 'excerpt', to: unquote(to), slug}));
+
+  it('updates both Gemini 4 guides to match their seeded title and excerpt', () => {
+    expect(updates).toHaveLength(4);
+    for (const {slug, field, to} of updates) {
+      const seeded = posts.find((candidate) => candidate.slug === slug);
+      expect(seeded?.[field], `${slug} ${field}`).toBe(to);
+    }
   });
 });

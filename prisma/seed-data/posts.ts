@@ -13,23 +13,23 @@ export type SeedPost = Omit<Post, 'readMinutes' | 'date' | 'publishedAt'> &
 export const posts: SeedPost[] = [
   {
     slug: 'gemini-4-neon-developer-guide',
-    title: 'Gemini 4 Neon for developers: which Gemini 4 model to pick, and what it really costs',
+    title: 'Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks',
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-22T14:04:58.003Z',
     updatedAt: '2026-11-22T14:04:58.005Z',
     excerpt:
-      "Google shipped four Gemini 4 models in six weeks. What Neon costs per task next to Hydrogen and Carbon, what changes in your code when you switch, what developers on Hacker News make of it, and which one I'd point a project at.",
+      'Gemini 4 Neon ($3/$15, paid tier only) vs Carbon, Hydrogen and Argon: per-task cost, coding benchmarks, API changes and which Gemini 4 model to pick.',
   },
   {
     slug: 'gemini-4-hydrogen-developer-guide',
-    title: "Gemini 4 Hydrogen for developers: performance, cost, and how I'd use it",
+    title: 'Gemini 4 Hydrogen: features, pricing and speed vs 3.8 Flash',
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-14T03:44:29.753Z',
     updatedAt: '2026-11-14T03:44:29.758Z',
     excerpt:
-      "How fast Google's Gemini 4 Hydrogen really is, what it costs next to 3.8 Flash, Claude Haiku 5.5 and Sonnet 5.5, what developers on Hacker News and X make of it, and how I'd wire it into a Next.js app with the AI SDK.",
+      'Google Gemini 4 Hydrogen features, pricing ($1.50/$7.50, free tier) and speed vs 3.8 Flash, Argon and Haiku 5.5, plus Search and Next.js AI SDK code.',
   },
   {
     slug: 'claude-fable-5-2-developer-guide',
