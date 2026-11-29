@@ -33,15 +33,15 @@ export const OG_CARD_ID = 'card';
 /** The share card image of a post or case study page, e.g. `/writing/<slug>/opengraph-image/card`. */
 export const ogCardPath = (pagePath: string) => `${pagePath}/opengraph-image/${OG_CARD_ID}`;
 
-/** Target ceiling for `<title>` so Google does not truncate the end of a post title in search results. */
+/** A post title longer than this is cut off by Google before the brand suffix would show. */
 export const MAX_SERP_TITLE = 60;
 
 /**
- * Drops `TITLE_SUFFIX` via `{absolute}` when appending it would push a post's `<title>` past `MAX_SERP_TITLE`.
- * Brand attribution on those posts still comes from `WebSite` JSON-LD and `og:site_name`.
+ * Drops `TITLE_SUFFIX` via `{absolute}` only when the post title alone is longer than `MAX_SERP_TITLE`, so every
+ * other post keeps the brand in its `<title>` (#81). Brand attribution on the long ones still comes from `WebSite`
+ * JSON-LD and `og:site_name`.
  */
-export const postTitle = (title: string): string | {absolute: string} =>
-  title.length + TITLE_SUFFIX.length > MAX_SERP_TITLE ? {absolute: title} : title;
+export const postTitle = (title: string): string | {absolute: string} => (title.length > MAX_SERP_TITLE ? {absolute: title} : title);
 
 type PageMetadataInput = {
   /** A plain title goes through the root template ("Blog · Chris Diomampo"); `{absolute}` skips it. */

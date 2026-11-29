@@ -19,17 +19,14 @@ describe('postTitle', () => {
     return typeof result === 'string' ? TITLE_TEMPLATE.replace('%s', result) : result.absolute;
   };
 
-  const suffixLength = TITLE_TEMPLATE.replace('%s', '').length;
-  const maxTemplated = MAX_SERP_TITLE - suffixLength;
-
-  it('keeps the layout suffix when the rendered title fits within MAX_SERP_TITLE', () => {
-    const fits = 'x'.repeat(maxTemplated);
+  it('keeps the layout suffix on a post title of MAX_SERP_TITLE characters or fewer', () => {
+    const fits = 'x'.repeat(MAX_SERP_TITLE);
     expect(postTitle(fits)).toBe(fits);
-    expect(render(fits)).toHaveLength(MAX_SERP_TITLE);
+    expect(render(fits)).toBe(`${fits} · Chris Diomampo`);
   });
 
-  it('omits the layout suffix via {absolute} once the rendered title would exceed MAX_SERP_TITLE', () => {
-    const tooLong = 'x'.repeat(maxTemplated + 1);
+  it('omits the layout suffix via {absolute} once the post title alone is longer than MAX_SERP_TITLE', () => {
+    const tooLong = 'x'.repeat(MAX_SERP_TITLE + 1);
     expect(postTitle(tooLong)).toEqual({absolute: tooLong});
     expect(render(tooLong)).toBe(tooLong);
   });
