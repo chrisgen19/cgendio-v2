@@ -13,23 +13,23 @@ export type SeedPost = Omit<Post, 'readMinutes' | 'date' | 'publishedAt'> &
 export const posts: SeedPost[] = [
   {
     slug: 'wordpress-7-2-gutenberg-developer-guide',
-    title: "WordPress 7.2 and Gutenberg for developers: what's shipping, what's delayed, and what breaks",
+    title: 'WordPress 7.2 and Gutenberg: what ships and what breaks',
     tag: 'WordPress',
     status: 'PUBLISHED',
     publishedAt: '2026-11-26T22:38:36.049Z',
-    updatedAt: '2026-11-26T22:38:36.049Z',
+    updatedAt: '2026-11-29T06:03:30.000Z',
     excerpt:
-      'WordPress 7.2 lands December 8 with inline SVG admin icons, a DataForm inspector, client-side media in the Media Library, and Gutenberg 23.7 to 24.3. What actually ships, what got pulled (Secrets API, React 19 in core, real-time collaboration), and the CSS, JS and PHP breaking changes to check first.',
+      'WordPress 7.2 ships December 8 with a DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
   },
   {
     slug: 'gpt-6-2-astra-sol-developer-guide',
-    title: 'GPT-6.2 Astra and Sol for developers: when Astra is worth 4x Sol, and what changes in the Responses API',
+    title: 'GPT-6.2 Astra vs Sol: pricing, benchmarks and Responses API',
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-23T00:00:00.000Z',
-    updatedAt: '2026-11-23T07:52:20.534Z',
+    updatedAt: '2026-11-29T06:03:30.000Z',
     excerpt:
-      "OpenAI shipped GPT-6.2 Astra ($8/$40) and Sol ($2/$10) on November 17. What they cost per task, the Responses API caching and reasoning changes that break old habits, what Hacker News developers make of both, and how I'd wire them into a Next.js app.",
+      'OpenAI GPT-6.2 Astra ($8/$40) vs Sol ($2/$10): per-task cost, reasoning effort dial, Responses API caching changes and when Astra is worth 4x Sol.',
   },
   {
     slug: 'gemini-4-neon-developer-guide',
@@ -53,23 +53,23 @@ export const posts: SeedPost[] = [
   },
   {
     slug: 'claude-fable-5-2-developer-guide',
-    title: "Claude Fable 5.2 for developers: what's new, what people are saying, and how I'd use it",
+    title: 'Claude Fable 5.2 vs Opus 5.5: pricing, coding and API guide',
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-13T00:56:26.078Z',
-    updatedAt: '2026-11-13T00:56:26.082Z',
+    updatedAt: '2026-11-29T06:03:30.000Z',
     excerpt:
-      "What changed in Claude Fable 5.2, what developers on Hacker News and X make of it, and how I'd wire it into a Next.js app, Claude Code and agent workflows, including when Opus 5.5 is the better pick.",
+      'Claude Fable 5.2 ($8/$40, up to 30% faster than 5.1) vs Opus 5.5: coding benchmarks, breaking API changes and best uses in Claude Code and Next.js.',
   },
   {
     slug: 'wordpress-news-october-2026',
-    title: "WordPress news, October 2026: what to patch and what's coming in 7.2",
+    title: 'WordPress news, October 2026: security patches and 7.2',
     tag: 'WordPress',
     status: 'PUBLISHED',
     publishedAt: '2026-10-05T05:00:00.000Z',
-    updatedAt: '2026-10-05T05:01:19.745Z',
+    updatedAt: '2026-11-29T06:03:30.000Z',
     excerpt:
-      'A roundup of the last three months for people who look after WordPress sites: three core security releases, a backdoor that rebuilds itself, what 7.1 shipped, what 7.2 plans, the WP Engine ruling, and what developers are saying about it.',
+      'WordPress October 2026 roundup: security releases 7.0.2, 7.1.1 and 7.1.2 (wp2shell, Comment2Shell), 7.1 changes, 7.2 plans and the WP Engine ruling.',
   },
   {
     slug: 'redirect-maps-wordpress-to-nextjs',

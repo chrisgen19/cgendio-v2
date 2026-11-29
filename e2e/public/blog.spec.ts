@@ -16,7 +16,7 @@ test('blog list, then a post, then the next post', async ({page}) => {
     .getByRole('link', {name: /Next article.*WordPress news, October 2026/})
     .click();
   await expect(page).toHaveURL(/\/writing\/wordpress-news-october-2026$/);
-  await expect(page.getByRole('heading', {level: 1})).toHaveText("WordPress news, October 2026: what to patch and what's coming in 7.2");
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('WordPress news, October 2026: security patches and 7.2');
 });
 
 test('the RSS feed is valid XML with every published post', async ({page, request}) => {
@@ -49,9 +49,7 @@ test('the RSS feed is valid XML with every published post', async ({page, reques
 
 test('long inline code identifiers in a post wrap without horizontal page overflow', async ({page}) => {
   await page.goto('/writing/wordpress-7-2-gutenberg-developer-guide');
-  await expect(page.getByRole('heading', {level: 1})).toHaveText(
-    "WordPress 7.2 and Gutenberg for developers: what's shipping, what's delayed, and what breaks",
-  );
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('WordPress 7.2 and Gutenberg: what ships and what breaks');
 
   const overflowPx = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflowPx).toBeLessThanOrEqual(0);

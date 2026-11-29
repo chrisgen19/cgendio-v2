@@ -223,14 +223,14 @@ test('the title suffix on an inner page is the name', async ({page}) => {
 });
 
 test('a post title of 60 characters or fewer keeps the brand suffix', async ({page}) => {
-  const html = (await (await page.goto('/writing/gemini-4-neon-developer-guide'))?.text()) ?? '';
-  expect(html).toContain(`<title>Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks · ${BRAND}</title>`);
-});
-
-test('a post title over 60 characters omits the brand suffix', async ({page}) => {
-  const html = (await (await page.goto('/writing/gpt-6-2-astra-sol-developer-guide'))?.text()) ?? '';
-  expect(html).toContain('<title>GPT-6.2 Astra and Sol for developers: when Astra is worth 4x Sol, and what changes in the Responses API</title>');
-  expect(content(html, 'property="og:site_name"')).toContain(`content="${BRAND}"`);
+  for (const [path, title] of [
+    ['/writing/gemini-4-neon-developer-guide', 'Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks'],
+    ['/writing/gpt-6-2-astra-sol-developer-guide', 'GPT-6.2 Astra vs Sol: pricing, benchmarks and Responses API'],
+  ]) {
+    const html = (await (await page.goto(path ?? '/'))?.text()) ?? '';
+    expect(html).toContain(`<title>${title} · ${BRAND}</title>`);
+    expect(content(html, 'property="og:site_name"')).toContain(`content="${BRAND}"`);
+  }
 });
 
 test('the header and footer carry the name', async ({page}) => {
@@ -267,7 +267,7 @@ test('the displayed name, the author lines and the hidden h1 all use the brand n
 test('each share card is described by its page title', async ({page}) => {
   for (const [path, alt] of [
     ['/writing', `Blog · ${BRAND}`],
-    ['/writing/wordpress-news-october-2026', "WordPress news, October 2026: what to patch and what's coming in 7.2"],
+    ['/writing/wordpress-news-october-2026', 'WordPress news, October 2026: security patches and 7.2'],
     ['/projects/access-hire', 'Access Hire Australia'],
   ]) {
     const html = (await (await page.goto(path ?? '/'))?.text()) ?? '';
@@ -318,13 +318,13 @@ test("the sitemap keeps the previous site's last-modified date for each case stu
   }
 });
 
-/** The previous site's timestamps for each post (#81 Phase D), and the month it showed for them. */
+/** Seeded publish dates (kept from v1, #81 Phase D) and current sitemap lastmod for the two v1 posts. */
 const LIVE_POST_TIMES = {
-  'wordpress-news-october-2026': {published: '2026-10-05T05:00:00.000Z', lastmod: '2026-10-05T05:01:19.745Z'},
+  'wordpress-news-october-2026': {published: '2026-10-05T05:00:00.000Z', lastmod: '2026-11-29T06:03:30.000Z'},
   'redirect-maps-wordpress-to-nextjs': {published: '2026-09-30T16:00:00.000Z', lastmod: '2026-10-04T03:27:38.521Z'},
 };
 
-test("posts keep the previous site's timestamps, and midnight Manila still reads as October", async ({page, request}) => {
+test('v1 posts keep their publish dates, sitemap lastmod matches seeded updatedAt, and midnight Manila reads as October', async ({page, request}) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const [slug, {published, lastmod}] of Object.entries(LIVE_POST_TIMES)) {
     expect(xml, slug).toMatch(new RegExp(`/writing/${slug}</loc>\\s*<lastmod>${lastmod.replaceAll('.', '\\.')}</lastmod>`));

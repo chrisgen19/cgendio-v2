@@ -58,6 +58,15 @@ describe('seeded post metadata', () => {
     ]);
     expect(offenders).toEqual([]);
   });
+
+  it('keeps every published post within SERP title (<= 60) and description (<= 155) limits', () => {
+    const published = posts.filter((post) => post.status === 'PUBLISHED');
+    expect(published.length).toBeGreaterThan(0);
+    for (const post of published) {
+      expect(post.title.length, `${post.slug} title (${post.title.length})`).toBeLessThanOrEqual(60);
+      expect(post.excerpt.length, `${post.slug} excerpt (${post.excerpt.length})`).toBeLessThanOrEqual(155);
+    }
+  });
 });
 
 describe('seeded post bodies', () => {
@@ -142,16 +151,16 @@ describe('Gemini 4 SEO metadata migration', () => {
 describe('the GPT-6.2 Astra and Sol post', () => {
   const post = posts.find((candidate) => candidate.slug === GPT_6_2_SLUG);
 
-  it('is seeded as published, with the timestamps the production admin stamped', () => {
+  it('is seeded as published, with the publish timestamp and SEO metadata revision timestamp', () => {
     expect(post?.status).toBe('PUBLISHED');
-    expect(post).toMatchObject({publishedAt: '2026-11-23T00:00:00.000Z', updatedAt: '2026-11-23T07:52:20.534Z'});
+    expect(post).toMatchObject({publishedAt: '2026-11-23T00:00:00.000Z', updatedAt: '2026-11-29T06:03:30.000Z'});
   });
 
   it('carries the agreed title, tag and excerpt', () => {
-    expect(post?.title).toBe('GPT-6.2 Astra and Sol for developers: when Astra is worth 4x Sol, and what changes in the Responses API');
+    expect(post?.title).toBe('GPT-6.2 Astra vs Sol: pricing, benchmarks and Responses API');
     expect(post?.tag).toBe('AI workflow');
     expect(post?.excerpt).toBe(
-      "OpenAI shipped GPT-6.2 Astra ($8/$40) and Sol ($2/$10) on November 17. What they cost per task, the Responses API caching and reasoning changes that break old habits, what Hacker News developers make of both, and how I'd wire them into a Next.js app.",
+      'OpenAI GPT-6.2 Astra ($8/$40) vs Sol ($2/$10): per-task cost, reasoning effort dial, Responses API caching changes and when Astra is worth 4x Sol.',
     );
   });
 
@@ -163,20 +172,69 @@ describe('the GPT-6.2 Astra and Sol post', () => {
 describe('the WordPress 7.2 and Gutenberg post', () => {
   const post = posts.find((candidate) => candidate.slug === WP_7_2_SLUG);
 
-  it('is seeded as published, with the timestamps the production admin stamped', () => {
+  it('is seeded as published, with the publish timestamp and SEO metadata revision timestamp', () => {
     expect(post?.status).toBe('PUBLISHED');
-    expect(post).toMatchObject({publishedAt: '2026-11-26T22:38:36.049Z', updatedAt: '2026-11-26T22:38:36.049Z'});
+    expect(post).toMatchObject({publishedAt: '2026-11-26T22:38:36.049Z', updatedAt: '2026-11-29T06:03:30.000Z'});
   });
 
   it('carries the agreed title, tag and excerpt', () => {
-    expect(post?.title).toBe("WordPress 7.2 and Gutenberg for developers: what's shipping, what's delayed, and what breaks");
+    expect(post?.title).toBe('WordPress 7.2 and Gutenberg: what ships and what breaks');
     expect(post?.tag).toBe('WordPress');
     expect(post?.excerpt).toBe(
-      'WordPress 7.2 lands December 8 with inline SVG admin icons, a DataForm inspector, client-side media in the Media Library, and Gutenberg 23.7 to 24.3. What actually ships, what got pulled (Secrets API, React 19 in core, real-time collaboration), and the CSS, JS and PHP breaking changes to check first.',
+      'WordPress 7.2 ships December 8 with a DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
     );
   });
 
   it('has a body file at its slug', () => {
     expect(existsSync(bodyPath(WP_7_2_SLUG))).toBe(true);
+  });
+});
+
+describe('remaining posts SEO metadata migration', () => {
+  const sql = readFileSync(new URL('../../prisma/migrations/20261129060330_post_remaining_seo_metadata/migration.sql', import.meta.url), 'utf8');
+  const unquote = (value: string) => value.replaceAll("''", "'");
+  const updates = [
+    ...sql.matchAll(
+      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = TIMESTAMP '([^']+)'\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
+    ),
+  ].map(([, field, to = '', updatedAt = '', slug = '', from = '']) => ({
+    field: field as 'title' | 'excerpt',
+    from: unquote(from),
+    to: unquote(to),
+    updatedAt: `${updatedAt.replace(' ', 'T')}.000Z`,
+    slug,
+  }));
+
+  const previousMetadata: Record<string, {title: string; excerpt: string}> = {
+    'wordpress-7-2-gutenberg-developer-guide': {
+      title: "WordPress 7.2 and Gutenberg for developers: what's shipping, what's delayed, and what breaks",
+      excerpt:
+        'WordPress 7.2 lands December 8 with inline SVG admin icons, a DataForm inspector, client-side media in the Media Library, and Gutenberg 23.7 to 24.3. What actually ships, what got pulled (Secrets API, React 19 in core, real-time collaboration), and the CSS, JS and PHP breaking changes to check first.',
+    },
+    'gpt-6-2-astra-sol-developer-guide': {
+      title: 'GPT-6.2 Astra and Sol for developers: when Astra is worth 4x Sol, and what changes in the Responses API',
+      excerpt:
+        "OpenAI shipped GPT-6.2 Astra ($8/$40) and Sol ($2/$10) on November 17. What they cost per task, the Responses API caching and reasoning changes that break old habits, what Hacker News developers make of both, and how I'd wire them into a Next.js app.",
+    },
+    'claude-fable-5-2-developer-guide': {
+      title: "Claude Fable 5.2 for developers: what's new, what people are saying, and how I'd use it",
+      excerpt:
+        "What changed in Claude Fable 5.2, what developers on Hacker News and X make of it, and how I'd wire it into a Next.js app, Claude Code and agent workflows, including when Opus 5.5 is the better pick.",
+    },
+    'wordpress-news-october-2026': {
+      title: "WordPress news, October 2026: what to patch and what's coming in 7.2",
+      excerpt:
+        'A roundup of the last three months for people who look after WordPress sites: three core security releases, a backdoor that rebuilds itself, what 7.1 shipped, what 7.2 plans, the WP Engine ruling, and what developers are saying about it.',
+    },
+  };
+
+  it('guards on the previous values and updates all four posts to match their seeded title, excerpt and updatedAt', () => {
+    expect(updates).toHaveLength(8);
+    for (const {slug, field, from, to, updatedAt} of updates) {
+      expect(from, `${slug} previous ${field}`).toBe(previousMetadata[slug]?.[field]);
+      const seeded = posts.find((candidate) => candidate.slug === slug);
+      expect(seeded?.[field], `${slug} ${field}`).toBe(to);
+      expect(seeded?.updatedAt, `${slug} updatedAt`).toBe(updatedAt);
+    }
   });
 });
