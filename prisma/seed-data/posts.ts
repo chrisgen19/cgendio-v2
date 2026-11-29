@@ -12,6 +12,26 @@ export type SeedPost = Omit<Post, 'readMinutes' | 'date' | 'publishedAt'> &
 
 export const posts: SeedPost[] = [
   {
+    slug: 'wordpress-7-2-gutenberg-developer-guide',
+    title: "WordPress 7.2 and Gutenberg for developers: what's shipping, what's delayed, and what breaks",
+    tag: 'WordPress',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-26T22:38:36.049Z',
+    updatedAt: '2026-11-26T22:38:36.049Z',
+    excerpt:
+      'WordPress 7.2 lands December 8 with inline SVG admin icons, a DataForm inspector, client-side media in the Media Library, and Gutenberg 23.7 to 24.3. What actually ships, what got pulled (Secrets API, React 19 in core, real-time collaboration), and the CSS, JS and PHP breaking changes to check first.',
+  },
+  {
+    slug: 'gpt-6-2-astra-sol-developer-guide',
+    title: 'GPT-6.2 Astra and Sol for developers: when Astra is worth 4x Sol, and what changes in the Responses API',
+    tag: 'AI workflow',
+    status: 'PUBLISHED',
+    publishedAt: '2026-11-23T00:00:00.000Z',
+    updatedAt: '2026-11-23T07:52:20.534Z',
+    excerpt:
+      "OpenAI shipped GPT-6.2 Astra ($8/$40) and Sol ($2/$10) on November 17. What they cost per task, the Responses API caching and reasoning changes that break old habits, what Hacker News developers make of both, and how I'd wire them into a Next.js app.",
+  },
+  {
     slug: 'gemini-4-neon-developer-guide',
     title: 'Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks',
     tag: 'AI workflow',

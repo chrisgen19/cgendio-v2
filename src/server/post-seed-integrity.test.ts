@@ -8,6 +8,8 @@ import {posts} from '../../prisma/seed-data/posts';
  * title-only drafts, which seed PLACEHOLDER_BODY) are skipped rather than failed.
  */
 const NEON_SLUG = 'gemini-4-neon-developer-guide';
+const GPT_6_2_SLUG = 'gpt-6-2-astra-sol-developer-guide';
+const WP_7_2_SLUG = 'wordpress-7-2-gutenberg-developer-guide';
 const bodyPath = (slug: string) => new URL(`../../prisma/seed-data/posts/${slug}.md`, import.meta.url);
 const withBodies = posts.filter((post) => existsSync(bodyPath(post.slug)));
 
@@ -134,5 +136,47 @@ describe('Gemini 4 SEO metadata migration', () => {
       expect(seeded?.[field], `${slug} ${field}`).toBe(to);
       expect(seeded?.updatedAt, `${slug} updatedAt`).toBe(updatedAt);
     }
+  });
+});
+
+describe('the GPT-6.2 Astra and Sol post', () => {
+  const post = posts.find((candidate) => candidate.slug === GPT_6_2_SLUG);
+
+  it('is seeded as published, with the timestamps the production admin stamped', () => {
+    expect(post?.status).toBe('PUBLISHED');
+    expect(post).toMatchObject({publishedAt: '2026-11-23T00:00:00.000Z', updatedAt: '2026-11-23T07:52:20.534Z'});
+  });
+
+  it('carries the agreed title, tag and excerpt', () => {
+    expect(post?.title).toBe('GPT-6.2 Astra and Sol for developers: when Astra is worth 4x Sol, and what changes in the Responses API');
+    expect(post?.tag).toBe('AI workflow');
+    expect(post?.excerpt).toBe(
+      "OpenAI shipped GPT-6.2 Astra ($8/$40) and Sol ($2/$10) on November 17. What they cost per task, the Responses API caching and reasoning changes that break old habits, what Hacker News developers make of both, and how I'd wire them into a Next.js app.",
+    );
+  });
+
+  it('has a body file at its slug', () => {
+    expect(existsSync(bodyPath(GPT_6_2_SLUG))).toBe(true);
+  });
+});
+
+describe('the WordPress 7.2 and Gutenberg post', () => {
+  const post = posts.find((candidate) => candidate.slug === WP_7_2_SLUG);
+
+  it('is seeded as published, with the timestamps the production admin stamped', () => {
+    expect(post?.status).toBe('PUBLISHED');
+    expect(post).toMatchObject({publishedAt: '2026-11-26T22:38:36.049Z', updatedAt: '2026-11-26T22:38:36.049Z'});
+  });
+
+  it('carries the agreed title, tag and excerpt', () => {
+    expect(post?.title).toBe("WordPress 7.2 and Gutenberg for developers: what's shipping, what's delayed, and what breaks");
+    expect(post?.tag).toBe('WordPress');
+    expect(post?.excerpt).toBe(
+      'WordPress 7.2 lands December 8 with inline SVG admin icons, a DataForm inspector, client-side media in the Media Library, and Gutenberg 23.7 to 24.3. What actually ships, what got pulled (Secrets API, React 19 in core, real-time collaboration), and the CSS, JS and PHP breaking changes to check first.',
+    );
+  });
+
+  it('has a body file at its slug', () => {
+    expect(existsSync(bodyPath(WP_7_2_SLUG))).toBe(true);
   });
 });
