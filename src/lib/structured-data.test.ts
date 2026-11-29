@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {PageCopy, Post, PostDetail} from '@/server/content';
-import {blogJsonLd, postJsonLd} from './structured-data';
+import {articleModifiedAt, blogJsonLd, postJsonLd} from './structured-data';
 
 const copy = {'about.name': 'Chris Diomampo', 'blog.lede': 'Notes on Next.js and WordPress.'} as PageCopy;
 
@@ -40,6 +40,19 @@ describe('postJsonLd', () => {
       isPartOf: {'@id': expect.stringMatching(/\/writing#blog$/)},
     });
     expect(trail).toMatchObject({'@type': 'BreadcrumbList'});
+  });
+
+  it('clamps dateModified to datePublished when updatedAt precedes a future publishedAt', () => {
+    const scheduled: PostDetail = {
+      ...postDetail,
+      publishedAt: '2026-11-30T16:00:00.000Z',
+      updatedAt: '2026-11-29T10:00:00.000Z',
+    };
+    expect(articleModifiedAt(scheduled)).toBe(scheduled.publishedAt);
+    expect(postJsonLd(scheduled, copy)['@graph'][0]).toMatchObject({
+      datePublished: scheduled.publishedAt,
+      dateModified: scheduled.publishedAt,
+    });
   });
 });
 

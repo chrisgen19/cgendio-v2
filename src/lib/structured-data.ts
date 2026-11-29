@@ -108,6 +108,10 @@ export const blogJsonLd = (copy: PageCopy, posts: Post[]) => ({
   ],
 });
 
+/** Never report a modification earlier than publication (e.g. a post saved with a future publish day). */
+export const articleModifiedAt = ({publishedAt, updatedAt}: Pick<PostDetail, 'publishedAt' | 'updatedAt'>) =>
+  Date.parse(updatedAt) < Date.parse(publishedAt) ? publishedAt : updatedAt;
+
 export const postJsonLd = (post: PostDetail, copy: PageCopy) => {
   const url = `${origin()}/writing/${post.slug}`;
   return {
@@ -122,7 +126,7 @@ export const postJsonLd = (post: PostDetail, copy: PageCopy) => {
         mainEntityOfPage: url,
         image: `${origin()}${ogCardPath(`/writing/${post.slug}`)}`,
         datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
+        dateModified: articleModifiedAt(post),
         inLanguage: 'en',
         articleSection: post.tag,
         keywords: post.tag,

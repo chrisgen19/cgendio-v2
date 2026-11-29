@@ -107,6 +107,7 @@ test('the writing index is a Blog listing its posts', async ({page}) => {
   const nodes = await graph((await (await page.goto('/writing'))?.text()) ?? '');
   const blog = node(nodes, 'Blog');
   expect(blog).toBeDefined();
+  expect(Array.isArray(blog?.blogPost)).toBe(true);
   const entries = (blog?.blogPost ?? []) as Record<string, unknown>[];
   expect(entries.length).toBeGreaterThan(0);
   for (const entry of entries) expect(entry.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
