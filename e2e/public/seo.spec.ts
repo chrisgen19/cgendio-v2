@@ -318,13 +318,13 @@ test("the sitemap keeps the previous site's last-modified date for each case stu
   }
 });
 
-/** The seeded timestamps for the two v1 posts (#81 Phase D), and the month they show for publishedAt. */
+/** Seeded publish dates (kept from v1, #81 Phase D) and current sitemap lastmod for the two v1 posts. */
 const LIVE_POST_TIMES = {
   'wordpress-news-october-2026': {published: '2026-10-05T05:00:00.000Z', lastmod: '2026-11-29T06:03:30.000Z'},
   'redirect-maps-wordpress-to-nextjs': {published: '2026-09-30T16:00:00.000Z', lastmod: '2026-10-04T03:27:38.521Z'},
 };
 
-test("posts keep the previous site's timestamps, and midnight Manila still reads as October", async ({page, request}) => {
+test('v1 posts keep their publish dates, sitemap lastmod matches seeded updatedAt, and midnight Manila reads as October', async ({page, request}) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const [slug, {published, lastmod}] of Object.entries(LIVE_POST_TIMES)) {
     expect(xml, slug).toMatch(new RegExp(`/writing/${slug}</loc>\\s*<lastmod>${lastmod.replaceAll('.', '\\.')}</lastmod>`));

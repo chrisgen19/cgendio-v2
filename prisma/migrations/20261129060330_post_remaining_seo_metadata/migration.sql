@@ -12,7 +12,7 @@ WHERE "slug" = 'wordpress-7-2-gutenberg-developer-guide'
   AND "title" = 'WordPress 7.2 and Gutenberg for developers: what''s shipping, what''s delayed, and what breaks';
 
 UPDATE "posts"
-SET "excerpt" = 'WordPress 7.2 ships December 8 with DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
+SET "excerpt" = 'WordPress 7.2 ships December 8 with a DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
     "updated_at" = TIMESTAMP '2026-11-29 06:03:30'
 WHERE "slug" = 'wordpress-7-2-gutenberg-developer-guide'
   AND "excerpt" = 'WordPress 7.2 lands December 8 with inline SVG admin icons, a DataForm inspector, client-side media in the Media Library, and Gutenberg 23.7 to 24.3. What actually ships, what got pulled (Secrets API, React 19 in core, real-time collaboration), and the CSS, JS and PHP breaking changes to check first.';
@@ -36,7 +36,7 @@ WHERE "slug" = 'claude-fable-5-2-developer-guide'
   AND "title" = 'Claude Fable 5.2 for developers: what''s new, what people are saying, and how I''d use it';
 
 UPDATE "posts"
-SET "excerpt" = 'Claude Fable 5.2 ($8/$40, up to 30% faster) vs Opus 5.5: coding benchmarks, breaking API changes, best uses in Claude Code and Next.js workflows.',
+SET "excerpt" = 'Claude Fable 5.2 ($8/$40, up to 30% faster than 5.1) vs Opus 5.5: coding benchmarks, breaking API changes and best uses in Claude Code and Next.js.',
     "updated_at" = TIMESTAMP '2026-11-29 06:03:30'
 WHERE "slug" = 'claude-fable-5-2-developer-guide'
   AND "excerpt" = 'What changed in Claude Fable 5.2, what developers on Hacker News and X make of it, and how I''d wire it into a Next.js app, Claude Code and agent workflows, including when Opus 5.5 is the better pick.';
@@ -48,7 +48,7 @@ WHERE "slug" = 'wordpress-news-october-2026'
   AND "title" = 'WordPress news, October 2026: what to patch and what''s coming in 7.2';
 
 UPDATE "posts"
-SET "excerpt" = 'WordPress October 2026 roundup: three core security releases (7.1.2, wp2shell, Comment2Shell), what 7.1 shipped, 7.2 plans and the WP Engine ruling.',
+SET "excerpt" = 'WordPress October 2026 roundup: security releases 7.0.2, 7.1.1 and 7.1.2 (wp2shell, Comment2Shell), 7.1 changes, 7.2 plans and the WP Engine ruling.',
     "updated_at" = TIMESTAMP '2026-11-29 06:03:30'
 WHERE "slug" = 'wordpress-news-october-2026'
   AND "excerpt" = 'A roundup of the last three months for people who look after WordPress sites: three core security releases, a backdoor that rebuilds itself, what 7.1 shipped, what 7.2 plans, the WP Engine ruling, and what developers are saying about it.';

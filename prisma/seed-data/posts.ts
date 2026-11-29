@@ -19,7 +19,7 @@ export const posts: SeedPost[] = [
     publishedAt: '2026-11-26T22:38:36.049Z',
     updatedAt: '2026-11-29T06:03:30.000Z',
     excerpt:
-      'WordPress 7.2 ships December 8 with DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
+      'WordPress 7.2 ships December 8 with a DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
   },
   {
     slug: 'gpt-6-2-astra-sol-developer-guide',
@@ -59,7 +59,7 @@ export const posts: SeedPost[] = [
     publishedAt: '2026-11-13T00:56:26.078Z',
     updatedAt: '2026-11-29T06:03:30.000Z',
     excerpt:
-      'Claude Fable 5.2 ($8/$40, up to 30% faster) vs Opus 5.5: coding benchmarks, breaking API changes, best uses in Claude Code and Next.js workflows.',
+      'Claude Fable 5.2 ($8/$40, up to 30% faster than 5.1) vs Opus 5.5: coding benchmarks, breaking API changes and best uses in Claude Code and Next.js.',
   },
   {
     slug: 'wordpress-news-october-2026',
@@ -69,7 +69,7 @@ export const posts: SeedPost[] = [
     publishedAt: '2026-10-05T05:00:00.000Z',
     updatedAt: '2026-11-29T06:03:30.000Z',
     excerpt:
-      'WordPress October 2026 roundup: three core security releases (7.1.2, wp2shell, Comment2Shell), what 7.1 shipped, 7.2 plans and the WP Engine ruling.',
+      'WordPress October 2026 roundup: security releases 7.0.2, 7.1.1 and 7.1.2 (wp2shell, Comment2Shell), 7.1 changes, 7.2 plans and the WP Engine ruling.',
   },
   {
     slug: 'redirect-maps-wordpress-to-nextjs',

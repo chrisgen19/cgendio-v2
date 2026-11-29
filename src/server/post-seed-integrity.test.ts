@@ -181,7 +181,7 @@ describe('the WordPress 7.2 and Gutenberg post', () => {
     expect(post?.title).toBe('WordPress 7.2 and Gutenberg: what ships and what breaks');
     expect(post?.tag).toBe('WordPress');
     expect(post?.excerpt).toBe(
-      'WordPress 7.2 ships December 8 with DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
+      'WordPress 7.2 ships December 8 with a DataForm inspector, inline SVG icons and PHP 8.6. What lands, what got pulled and the breaking changes to check.',
     );
   });
 
