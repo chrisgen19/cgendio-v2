@@ -1,7 +1,7 @@
 import type {Metadata, Viewport} from 'next';
 import {TrackingBoundary} from '@/components/site/tracking-boundary';
 import {siteEnv} from '@/lib/env';
-import {OG_LOCALE, SITE_DESCRIPTION, SITE_NAME} from '@/lib/metadata';
+import {OG_LOCALE, SITE_DESCRIPTION, SITE_NAME, TITLE_TEMPLATE} from '@/lib/metadata';
 import {THEME_COLORS, THEME_SCRIPT} from '@/lib/theme';
 import './globals.css';
 
@@ -29,7 +29,7 @@ const GOOGLE_SITE_VERIFICATION = 'uRp-UbI0NWG6cjziZS9a40Y0BNqg2dFX-oVehIhyOUY';
 /** Defaults for routes without their own metadata (pageMetadata() in src/lib/metadata.ts sets the rest per route). */
 export const metadata: Metadata = {
   metadataBase: new URL(siteEnv().NEXT_PUBLIC_SITE_URL),
-  title: {default: SITE_NAME, template: `%s · ${SITE_NAME}`},
+  title: {default: SITE_NAME, template: TITLE_TEMPLATE},
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   openGraph: {siteName: SITE_NAME, locale: OG_LOCALE, type: 'website'},

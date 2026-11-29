@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {MAX_SERP_TITLE, ogCardPath, pageMetadata, postTitle, SITE_NAME} from './metadata';
+import {MAX_SERP_TITLE, ogCardPath, pageMetadata, postTitle, TITLE_TEMPLATE} from './metadata';
 
 describe('pageMetadata', () => {
   it('advertises the Markdown version only when asked', () => {
@@ -14,16 +14,24 @@ describe('pageMetadata', () => {
 });
 
 describe('postTitle', () => {
-  const maxTemplated = MAX_SERP_TITLE - SITE_NAME.length - 3;
+  const render = (title: string) => {
+    const result = postTitle(title);
+    return typeof result === 'string' ? TITLE_TEMPLATE.replace('%s', result) : result.absolute;
+  };
 
-  it('keeps the layout suffix when the full title fits within MAX_SERP_TITLE', () => {
+  const suffixLength = TITLE_TEMPLATE.replace('%s', '').length;
+  const maxTemplated = MAX_SERP_TITLE - suffixLength;
+
+  it('keeps the layout suffix when the rendered title fits within MAX_SERP_TITLE', () => {
     const fits = 'x'.repeat(maxTemplated);
     expect(postTitle(fits)).toBe(fits);
+    expect(render(fits)).toHaveLength(MAX_SERP_TITLE);
   });
 
-  it('omits the layout suffix via {absolute} once the suffix would exceed MAX_SERP_TITLE', () => {
+  it('omits the layout suffix via {absolute} once the rendered title would exceed MAX_SERP_TITLE', () => {
     const tooLong = 'x'.repeat(maxTemplated + 1);
     expect(postTitle(tooLong)).toEqual({absolute: tooLong});
+    expect(render(tooLong)).toBe(tooLong);
   });
 });
 

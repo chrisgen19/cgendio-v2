@@ -1,11 +1,15 @@
 import type {Metadata} from 'next';
 
 /**
- * The brand, used for og:site_name, the title suffix, applicationName, the header logo, the footer and the RSS channel.
- * The name, not the domain: people search for a person (#81 Phase A). The domain stays discoverable as the WebSite
- * node's alternateName in src/lib/structured-data.ts.
+ * The brand, used for og:site_name, the title suffix (for routes that fit within MAX_SERP_TITLE), applicationName, the
+ * header logo, the footer and the RSS channel. The name, not the domain: people search for a person (#81 Phase A). The
+ * domain stays discoverable as the WebSite node's alternateName in src/lib/structured-data.ts.
  */
 export const SITE_NAME = 'Chris Diomampo';
+/** Suffix appended to inner-page `<title>` values by the root layout's title template. */
+export const TITLE_SUFFIX = ` · ${SITE_NAME}`;
+/** Root layout `<title>` template (`%s · Chris Diomampo`). */
+export const TITLE_TEMPLATE = `%s${TITLE_SUFFIX}`;
 /** The RSS feed, at the same path as the previous site so existing subscribers keep working. */
 export const FEED_PATH = '/feed.xml';
 /** Word for word the previous site's keyword-led description, which it ranks on (#81 Phase A). */
@@ -32,9 +36,12 @@ export const ogCardPath = (pagePath: string) => `${pagePath}/opengraph-image/${O
 /** Target ceiling for `<title>` so Google does not truncate the end of a post title in search results. */
 export const MAX_SERP_TITLE = 60;
 
-/** Drops the ` · ${SITE_NAME}` layout suffix when adding it would push a post's `<title>` past `MAX_SERP_TITLE`. */
+/**
+ * Drops `TITLE_SUFFIX` via `{absolute}` when appending it would push a post's `<title>` past `MAX_SERP_TITLE`.
+ * Brand attribution on those posts still comes from `WebSite` JSON-LD and `og:site_name`.
+ */
 export const postTitle = (title: string): string | {absolute: string} =>
-  title.length + SITE_NAME.length + 3 > MAX_SERP_TITLE ? {absolute: title} : title;
+  title.length + TITLE_SUFFIX.length > MAX_SERP_TITLE ? {absolute: title} : title;
 
 type PageMetadataInput = {
   /** A plain title goes through the root template ("Blog · Chris Diomampo"); `{absolute}` skips it. */

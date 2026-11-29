@@ -103,12 +103,13 @@ describe('Gemini 4 SEO metadata migration', () => {
   const unquote = (value: string) => value.replaceAll("''", "'");
   const updates = [
     ...sql.matchAll(
-      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = CURRENT_TIMESTAMP\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
+      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = TIMESTAMP '([^']+)'\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
     ),
-  ].map(([, field, to = '', slug = '', from = '']) => ({
+  ].map(([, field, to = '', updatedAt = '', slug = '', from = '']) => ({
     field: field as 'title' | 'excerpt',
     from: unquote(from),
     to: unquote(to),
+    updatedAt: `${updatedAt.replace(' ', 'T')}.000Z`,
     slug,
   }));
 
@@ -125,12 +126,13 @@ describe('Gemini 4 SEO metadata migration', () => {
     },
   };
 
-  it('guards on the previous values and updates both Gemini 4 guides to match their seeded title and excerpt', () => {
+  it('guards on the previous values and updates both Gemini 4 guides to match their seeded title, excerpt and updatedAt', () => {
     expect(updates).toHaveLength(4);
-    for (const {slug, field, from, to} of updates) {
+    for (const {slug, field, from, to, updatedAt} of updates) {
       expect(from, `${slug} previous ${field}`).toBe(previousMetadata[slug]?.[field]);
       const seeded = posts.find((candidate) => candidate.slug === slug);
       expect(seeded?.[field], `${slug} ${field}`).toBe(to);
+      expect(seeded?.updatedAt, `${slug} updatedAt`).toBe(updatedAt);
     }
   });
 });

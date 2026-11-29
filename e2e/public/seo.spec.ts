@@ -213,6 +213,12 @@ test('the title suffix on an inner page is the name', async ({page}) => {
   expect(html).toContain(`<title>Blog · ${BRAND}</title>`);
 });
 
+test('a long post title omits the brand suffix to stay within SERP limits', async ({page}) => {
+  const html = (await (await page.goto('/writing/gemini-4-neon-developer-guide'))?.text()) ?? '';
+  expect(html).toContain('<title>Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks</title>');
+  expect(content(html, 'property="og:site_name"')).toContain(`content="${BRAND}"`);
+});
+
 test('the header and footer carry the name', async ({page}) => {
   await page.goto('/');
   await expect(page.getByRole('banner').getByRole('link', {name: BRAND})).toBeVisible();
