@@ -107,7 +107,10 @@ test('the writing index is a Blog listing its posts', async ({page}) => {
   const nodes = await graph((await (await page.goto('/writing'))?.text()) ?? '');
   const blog = node(nodes, 'Blog');
   expect(blog).toBeDefined();
-  expect((blog?.blogPost as unknown[]).length).toBeGreaterThan(0);
+  expect(Array.isArray(blog?.blogPost)).toBe(true);
+  const entries = (blog?.blogPost ?? []) as Record<string, unknown>[];
+  expect(entries.length).toBeGreaterThan(0);
+  for (const entry of entries) expect(entry.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   expect(node(nodes, 'BreadcrumbList')).toBeDefined();
 });
 
@@ -175,11 +178,16 @@ test('a post publishes full ISO article times, its author and its tags', async (
   const html = (await (await page.goto('/writing/wordpress-news-october-2026'))?.text()) ?? '';
 
   // A bare day ("2026-10-05") is what this used to send; the time matters for ordering in search and in readers
-  const published = content(html, 'property="article:published_time"');
-  expect(published).toMatch(/content="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/);
+  const published = content(html, 'property="article:published_time"').match(/content="([^"]+)"/)?.[1] ?? '';
+  expect(published).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
 
-  const modified = content(html, 'property="article:modified_time"');
-  expect(modified).toMatch(/content="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z"/);
+  const modified = content(html, 'property="article:modified_time"').match(/content="([^"]+)"/)?.[1] ?? '';
+  expect(modified).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+
+  // BlogPosting JSON-LD timestamps match Open Graph
+  const posting = node(await graph(html), 'BlogPosting');
+  expect(posting?.datePublished).toBe(published);
+  expect(posting?.dateModified).toBe(modified);
 
   expect(content(html, 'property="article:author"')).toContain(BRAND);
   // One tag per post is the whole content model, so this is every tag rather than the first of several

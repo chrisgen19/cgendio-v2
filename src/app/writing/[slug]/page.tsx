@@ -6,7 +6,7 @@ import {ContactCta} from '@/components/sections/contact-cta';
 import {JsonLd} from '@/components/site/json-ld';
 import {PageShell} from '@/components/site/page-shell';
 import {pageMetadata, postTitle} from '@/lib/metadata';
-import {postJsonLd} from '@/lib/structured-data';
+import {articleModifiedAt, postJsonLd} from '@/lib/structured-data';
 import {getAdjacentPosts, getPageCopy, getPost, getPostSlugs} from '@/server/content';
 
 /**
@@ -31,7 +31,7 @@ export async function generateMetadata({params}: PageProps<'/writing/[slug]'>): 
     description: post.excerpt,
     path: `/writing/${post.slug}`,
     // One tag per post is all the content model holds, so this is the whole set rather than a sample
-    article: {publishedTime: post.publishedAt, modifiedTime: post.updatedAt, authors: [copy['about.name']], tags: [post.tag]},
+    article: {publishedTime: post.publishedAt, modifiedTime: articleModifiedAt(post), authors: [copy['about.name']], tags: [post.tag]},
     markdown: true,
   });
 }

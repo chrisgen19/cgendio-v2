@@ -101,12 +101,16 @@ export const blogJsonLd = (copy: PageCopy, posts: Post[]) => ({
         '@id': `${origin()}/writing/${post.slug}#article`,
         headline: post.title,
         url: `${origin()}/writing/${post.slug}`,
-        datePublished: post.date,
+        datePublished: post.publishedAt,
       })),
     },
     breadcrumbs([HOME_CRUMB, BLOG_CRUMB]),
   ],
 });
+
+/** Never report a modification earlier than publication (e.g. a post saved with a future publish day). */
+export const articleModifiedAt = ({publishedAt, updatedAt}: Pick<PostDetail, 'publishedAt' | 'updatedAt'>) =>
+  Date.parse(updatedAt) < Date.parse(publishedAt) ? publishedAt : updatedAt;
 
 export const postJsonLd = (post: PostDetail, copy: PageCopy) => {
   const url = `${origin()}/writing/${post.slug}`;
@@ -121,7 +125,8 @@ export const postJsonLd = (post: PostDetail, copy: PageCopy) => {
         url,
         mainEntityOfPage: url,
         image: `${origin()}${ogCardPath(`/writing/${post.slug}`)}`,
-        datePublished: post.date,
+        datePublished: post.publishedAt,
+        dateModified: articleModifiedAt(post),
         inLanguage: 'en',
         articleSection: post.tag,
         keywords: post.tag,
