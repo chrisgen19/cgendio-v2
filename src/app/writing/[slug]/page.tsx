@@ -5,7 +5,7 @@ import {PostNav} from '@/components/blog/post-nav';
 import {ContactCta} from '@/components/sections/contact-cta';
 import {JsonLd} from '@/components/site/json-ld';
 import {PageShell} from '@/components/site/page-shell';
-import {pageMetadata} from '@/lib/metadata';
+import {pageMetadata, postTitle} from '@/lib/metadata';
 import {postJsonLd} from '@/lib/structured-data';
 import {getAdjacentPosts, getPageCopy, getPost, getPostSlugs} from '@/server/content';
 
@@ -27,7 +27,7 @@ export async function generateMetadata({params}: PageProps<'/writing/[slug]'>): 
   if (!post) notFound();
   const copy = await getPageCopy();
   return pageMetadata({
-    title: post.title,
+    title: postTitle(post.title),
     description: post.excerpt,
     path: `/writing/${post.slug}`,
     // One tag per post is all the content model holds, so this is the whole set rather than a sample

@@ -17,7 +17,7 @@ export const posts: SeedPost[] = [
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-22T14:04:58.003Z',
-    updatedAt: '2026-11-22T14:04:58.005Z',
+    updatedAt: '2026-11-29T04:59:30.000Z',
     excerpt:
       'Gemini 4 Neon ($3/$15, paid tier only) vs Carbon, Hydrogen and Argon: per-task cost, coding benchmarks, API changes and which Gemini 4 model to pick.',
   },
@@ -27,7 +27,7 @@ export const posts: SeedPost[] = [
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-14T03:44:29.753Z',
-    updatedAt: '2026-11-14T03:44:29.758Z',
+    updatedAt: '2026-11-29T04:59:30.000Z',
     excerpt:
       'Google Gemini 4 Hydrogen features, pricing ($1.50/$7.50, free tier) and speed vs 3.8 Flash, Argon and Haiku 5.5, plus Search and Next.js AI SDK code.',
   },

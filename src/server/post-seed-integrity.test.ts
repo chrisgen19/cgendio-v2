@@ -80,9 +80,9 @@ describe('seeded post bodies', () => {
 describe('the Gemini 4 Neon post', () => {
   const post = posts.find((candidate) => candidate.slug === NEON_SLUG);
 
-  it('is seeded as published, with the timestamps the production admin stamped', () => {
+  it('is seeded as published, with the publish timestamp and SEO metadata revision timestamp', () => {
     expect(post?.status).toBe('PUBLISHED');
-    expect(post).toMatchObject({publishedAt: '2026-11-22T14:04:58.003Z', updatedAt: '2026-11-22T14:04:58.005Z'});
+    expect(post).toMatchObject({publishedAt: '2026-11-22T14:04:58.003Z', updatedAt: '2026-11-29T04:59:30.000Z'});
   });
 
   it('carries the agreed title, tag and excerpt', () => {
@@ -105,11 +105,30 @@ describe('Gemini 4 SEO metadata migration', () => {
     ...sql.matchAll(
       /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = CURRENT_TIMESTAMP\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
     ),
-  ].map(([, field, to = '', slug = '']) => ({field: field as 'title' | 'excerpt', to: unquote(to), slug}));
+  ].map(([, field, to = '', slug = '', from = '']) => ({
+    field: field as 'title' | 'excerpt',
+    from: unquote(from),
+    to: unquote(to),
+    slug,
+  }));
 
-  it('updates both Gemini 4 guides to match their seeded title and excerpt', () => {
+  const previousMetadata: Record<string, {title: string; excerpt: string}> = {
+    'gemini-4-neon-developer-guide': {
+      title: 'Gemini 4 Neon for developers: which Gemini 4 model to pick, and what it really costs',
+      excerpt:
+        "Google shipped four Gemini 4 models in six weeks. What Neon costs per task next to Hydrogen and Carbon, what changes in your code when you switch, what developers on Hacker News make of it, and which one I'd point a project at.",
+    },
+    'gemini-4-hydrogen-developer-guide': {
+      title: "Gemini 4 Hydrogen for developers: performance, cost, and how I'd use it",
+      excerpt:
+        "How fast Google's Gemini 4 Hydrogen really is, what it costs next to 3.8 Flash, Claude Haiku 5.5 and Sonnet 5.5, what developers on Hacker News and X make of it, and how I'd wire it into a Next.js app with the AI SDK.",
+    },
+  };
+
+  it('guards on the previous values and updates both Gemini 4 guides to match their seeded title and excerpt', () => {
     expect(updates).toHaveLength(4);
-    for (const {slug, field, to} of updates) {
+    for (const {slug, field, from, to} of updates) {
+      expect(from, `${slug} previous ${field}`).toBe(previousMetadata[slug]?.[field]);
       const seeded = posts.find((candidate) => candidate.slug === slug);
       expect(seeded?.[field], `${slug} ${field}`).toBe(to);
     }

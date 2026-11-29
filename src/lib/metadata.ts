@@ -29,6 +29,13 @@ export const OG_CARD_ID = 'card';
 /** The share card image of a post or case study page, e.g. `/writing/<slug>/opengraph-image/card`. */
 export const ogCardPath = (pagePath: string) => `${pagePath}/opengraph-image/${OG_CARD_ID}`;
 
+/** Target ceiling for `<title>` so Google does not truncate the end of a post title in search results. */
+export const MAX_SERP_TITLE = 60;
+
+/** Drops the ` · ${SITE_NAME}` layout suffix when adding it would push a post's `<title>` past `MAX_SERP_TITLE`. */
+export const postTitle = (title: string): string | {absolute: string} =>
+  title.length + SITE_NAME.length + 3 > MAX_SERP_TITLE ? {absolute: title} : title;
+
 type PageMetadataInput = {
   /** A plain title goes through the root template ("Blog · Chris Diomampo"); `{absolute}` skips it. */
   title: string | {absolute: string};
