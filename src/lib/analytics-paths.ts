@@ -10,6 +10,8 @@ export const isUntrackedPath = (pathname: string) => UNTRACKED_PATH.test(pathnam
 /**
  * `localStorage` key that opts this browser out of analytics (GA4 and Microsoft Clarity) completely. Set it to `'1'` or
  * `'true'` in DevTools (`localStorage.setItem('cg_analytics_opt_out', '1')`) to skip loading both tags on this device.
+ * GA4 re-checks it on every hit, while Clarity checks it once at page load and therefore needs a full reload after the
+ * key is set.
  */
 export const ANALYTICS_OPT_OUT_KEY = 'cg_analytics_opt_out';
 

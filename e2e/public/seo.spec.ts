@@ -360,6 +360,7 @@ for (const path of ['/', '/writing', '/writing/wordpress-news-october-2026', '/p
 }
 
 test('the sign-in page is not tracked', async ({page}) => {
+  await clearWebdriverFlag(page);
   await page.goto('/sign-in');
   // Wait for the page to be up before asserting an absence, so this cannot pass by racing next/script's injection
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();

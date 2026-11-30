@@ -4,7 +4,6 @@ import {fillContactForm, uniqueToken, useOwnIp} from '../support/contact';
 const test = base.extend<{checkConsole: undefined}>({
   checkConsole: [
     async ({page}, use) => {
-      await page.route('https://www.googletagmanager.com/gtag/js**', (route) => route.fulfill({contentType: 'application/javascript', body: ''}));
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => {
