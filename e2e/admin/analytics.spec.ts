@@ -1,5 +1,5 @@
 import {expect, type Page, test} from '@playwright/test';
-import {gaEvents, gtagCalls, stubGtag, waitForGtag} from '../support/analytics';
+import {clearWebdriverFlag, gaEvents, gtagCalls, stubGtag, waitForGtag} from '../support/analytics';
 import {queryTestDb} from '../support/test-db';
 import {E2E_BASE_URL, GA_TEST_ID} from '../support/test-env';
 
@@ -7,6 +7,7 @@ import {E2E_BASE_URL, GA_TEST_ID} from '../support/test-env';
 test.describe.configure({mode: 'default'});
 
 test.beforeEach(async ({page}) => {
+  await clearWebdriverFlag(page);
   await stubGtag(page);
 });
 

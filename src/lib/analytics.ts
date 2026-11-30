@@ -1,4 +1,6 @@
-import {gaOptOutScript} from './analytics-paths';
+import {ANALYTICS_OPT_OUT_KEY, gaOptOutScript, OPTED_OUT_FN} from './analytics-paths';
+
+export {ANALYTICS_OPT_OUT_KEY};
 
 type Params = Record<string, string>;
 type Gtag = (command: 'event', name: string, params: Params) => void;
@@ -8,7 +10,8 @@ type Clarity = (command: string, ...args: unknown[]) => void;
  * Sends an event to GA4 through gtag.js and to Microsoft Clarity, where each param becomes a custom tag (set first, so
  * the page view carrying the event can be filtered by them) and the name a custom event. Each does nothing where its
  * tag isn't on the page: on the server, before it has loaded (both load lazily, so a very early click goes uncounted),
- * in the admin, draft previews, the owner's browser (Clarity) or a build without the id.
+ * in the admin, draft previews, automated browsers (`navigator.webdriver`), when `cg_analytics_opt_out` is set in
+ * `localStorage`, in the owner's browser (Clarity) or in a build without the id.
  * Never pass what a visitor typed: neither service may receive personal data.
  */
 export const track = (name: string, params: Params = {}) => {
@@ -56,10 +59,18 @@ export const markInternal = () => {
 export const INTERNAL_PATTERN = `(?:^|;\\s*)${INTERNAL_COOKIE}=1(?:;|$)`;
 
 /**
- * The inline script that sets up gtag before gtag.js arrives: the opt-out for untracked pages, the dataLayer queue and
- * the config call. With the internal-traffic cookie present, every hit carries `traffic_type: 'internal'`, which the
- * property's Internal Traffic data filter excludes. gtag is assigned to window explicitly so `track` can find it.
+ * The inline script that sets up GA4 and injects gtag.js: installs the opt-out accessor first, then bails out before
+ * defining `dataLayer`/`gtag` or loading gtag.js when the visit is opted out (`navigator.webdriver === true`,
+ * `ANALYTICS_OPT_OUT_KEY` in `localStorage`, an untracked path, or an existing `ga-disable-<id>` flag). Otherwise queues `js`
+ * and `config` (marking hits `traffic_type: 'internal'` when the admin cookie is present) and inserts gtag.js. `gtag`
+ * is assigned to `window` explicitly so `track` can find it. An opt-out present when this runs (including a
+ * `ga-disable-<id>` of `true` set earlier by another script) lasts for that page load: gtag.js is never loaded, so
+ * setting the flag back to `false` takes effect only after a reload.
  */
 export const gaConfigScript = (measurementId: string) =>
-  `${gaOptOutScript(measurementId)}var w=window;w.dataLayer=w.dataLayer||[];w.gtag=function(){w.dataLayer.push(arguments)};` +
-  `w.gtag('js',new Date());w.gtag('config',${JSON.stringify(measurementId)},new RegExp(${JSON.stringify(INTERNAL_PATTERN)}).test(document.cookie)?{traffic_type:'internal'}:{});`;
+  `${gaOptOutScript(measurementId)}(function(){var w=window,k=${JSON.stringify(`ga-disable-${measurementId}`)};` +
+  `if(w[k]===true||(${OPTED_OUT_FN})())return;` +
+  'w.dataLayer=w.dataLayer||[];w.gtag=function(){w.dataLayer.push(arguments)};' +
+  `w.gtag('js',new Date());w.gtag('config',${JSON.stringify(measurementId)},new RegExp(${JSON.stringify(INTERNAL_PATTERN)}).test(document.cookie)?{traffic_type:'internal'}:{});` +
+  `var t=document.createElement('script');t.async=true;t.src=${JSON.stringify(`https://www.googletagmanager.com/gtag/js?id=${measurementId}`)};` +
+  "var f=document.getElementsByTagName('script')[0];if(f&&f.parentNode)f.parentNode.insertBefore(t,f);else if(document.head)document.head.appendChild(t);})();";

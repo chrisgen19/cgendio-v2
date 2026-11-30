@@ -1,5 +1,5 @@
 import {expect, type Page, test} from '@playwright/test';
-import {gaEvents, gtagCalls, stubGtag, waitForGtag} from '../support/analytics';
+import {clearWebdriverFlag, gaEvents, gtagCalls, stubGtag, waitForGtag} from '../support/analytics';
 import {contactForm, fillContactForm, uniqueToken, useOwnIp} from '../support/contact';
 import {E2E_BASE_URL, GA_TEST_ID} from '../support/test-env';
 
@@ -12,6 +12,7 @@ test.beforeEach(async ({page}, testInfo) => {
 
 test.describe('the contact form', () => {
   test.beforeEach(async ({page}) => {
+    await clearWebdriverFlag(page);
     await page.goto('/contact');
     await waitForGtag(page);
   });
@@ -38,6 +39,7 @@ test.describe('the contact form', () => {
 
 test.describe('the contact card email', () => {
   test.beforeEach(async ({page}) => {
+    await clearWebdriverFlag(page);
     // Keep the mailto: link from leaving the page; the click still reaches the tracking listener
     await page.addInitScript(() =>
       addEventListener('click', (event) => (event.target as Element).closest?.('a[href^="mailto:"]') && event.preventDefault(), true),
@@ -61,6 +63,10 @@ test.describe('the contact card email', () => {
 test.describe('internal traffic', () => {
   const config = async (page: Page) => (await gtagCalls(page, 'config')).find(([, id]) => id === GA_TEST_ID);
 
+  test.beforeEach(async ({page}) => {
+    await clearWebdriverFlag(page);
+  });
+
   test('a visitor has no traffic type', async ({page}) => {
     await page.goto('/');
     await waitForGtag(page);
@@ -72,5 +78,30 @@ test.describe('internal traffic', () => {
     await page.goto('/');
     await waitForGtag(page);
     expect(await config(page)).toEqual(['config', GA_TEST_ID, {traffic_type: 'internal'}]);
+  });
+});
+
+test.describe('opt-out guards', () => {
+  const gaLoader = (page: Page) => page.locator(`script[src*="googletagmanager.com/gtag/js?id=${GA_TEST_ID}"]`);
+  const gaState = (page: Page) =>
+    page.evaluate((id) => {
+      const w = window as unknown as Record<string, unknown>;
+      return {disabled: w[`ga-disable-${id}`], gtag: typeof w.gtag, dataLayer: typeof w.dataLayer};
+    }, GA_TEST_ID);
+
+  test('Playwright (navigator.webdriver) skips gtag and never loads gtag.js', async ({page}) => {
+    await page.goto('/');
+    await expect(page.locator('script#ga-config')).toHaveCount(1);
+    await expect.poll(() => gaState(page)).toEqual({disabled: true, gtag: 'undefined', dataLayer: 'undefined'});
+    await expect(gaLoader(page)).toHaveCount(0);
+  });
+
+  test('the localStorage opt-out skips gtag and never loads gtag.js', async ({page}) => {
+    await clearWebdriverFlag(page);
+    await page.addInitScript(() => localStorage.setItem('cg_analytics_opt_out', '1'));
+    await page.goto('/');
+    await expect(page.locator('script#ga-config')).toHaveCount(1);
+    await expect.poll(() => gaState(page)).toEqual({disabled: true, gtag: 'undefined', dataLayer: 'undefined'});
+    await expect(gaLoader(page)).toHaveCount(0);
   });
 });

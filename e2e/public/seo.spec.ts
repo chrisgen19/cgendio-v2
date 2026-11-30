@@ -1,4 +1,5 @@
 import {expect, type Page, test} from '@playwright/test';
+import {clearWebdriverFlag, stubClarity, stubGtag} from '../support/analytics';
 import {GA_TEST_ID} from '../support/test-env';
 
 /*
@@ -369,6 +370,10 @@ const dataLayerType = (page: Page) => page.evaluate(() => typeof (window as unkn
 
 for (const path of ['/', '/writing', '/writing/wordpress-news-october-2026', '/projects/access-hire', '/contact']) {
   test(`${path} loads the analytics tag`, async ({page}) => {
+    await clearWebdriverFlag(page);
+    // Both tags run once webdriver is cleared; stub them so this never reaches Google or Clarity
+    await stubGtag(page);
+    await stubClarity(page);
     await page.goto(path);
     await expect(gaLoader(page)).toHaveCount(1);
     await expect(page.locator('script#ga-config')).toHaveCount(1);
@@ -377,6 +382,7 @@ for (const path of ['/', '/writing', '/writing/wordpress-news-october-2026', '/p
 }
 
 test('the sign-in page is not tracked', async ({page}) => {
+  await clearWebdriverFlag(page);
   await page.goto('/sign-in');
   // Wait for the page to be up before asserting an absence, so this cannot pass by racing next/script's injection
   await expect(page.getByRole('heading', {level: 1})).toBeVisible();

@@ -1,6 +1,6 @@
 import {runInNewContext} from 'node:vm';
 import {describe, expect, it} from 'vitest';
-import {crossesTrackingBoundary, gaOptOutScript, isUntrackedPath} from './analytics-paths';
+import {ANALYTICS_OPT_OUT_KEY, crossesTrackingBoundary, gaOptOutScript, isUntrackedPath} from './analytics-paths';
 
 describe('isUntrackedPath', () => {
   it.each(['/admin', '/admin/', '/admin/projects/abc', '/preview/post/a-draft', '/sign-in', '/sign-in/'])('%s is untracked', (path) => {
@@ -25,12 +25,30 @@ describe('gaOptOutScript', () => {
   const ID = 'G-TEST000000';
   const KEY = `ga-disable-${ID}`;
 
-  /** Runs the script against a fake window and location, as the browser would, and returns both to inspect. */
-  const run = (pathname: string, setUp?: (window: Record<string, unknown>) => void) => {
+  /** Runs the script against a fake browser context and returns it to inspect. */
+  const run = (
+    pathname: string,
+    {
+      setUp,
+      webdriver,
+      storage,
+    }: {
+      setUp?: (window: Record<string, unknown>) => void;
+      webdriver?: boolean;
+      storage?: Record<string, string> | (() => never);
+    } = {},
+  ) => {
     const window: Record<string, unknown> = {};
     const location = {pathname};
     setUp?.(window);
-    runInNewContext(gaOptOutScript(ID), {window, location});
+    const context: Record<string, unknown> = {window, location};
+    if (webdriver !== undefined) context.navigator = {webdriver};
+    if (typeof storage === 'function') {
+      Object.defineProperty(context, 'localStorage', {get: storage});
+    } else if (storage) {
+      context.localStorage = {getItem: (key: string) => storage[key] ?? null};
+    }
+    runInNewContext(gaOptOutScript(ID), context);
     return {window, location};
   };
 
@@ -45,9 +63,39 @@ describe('gaOptOutScript', () => {
     expect(window[KEY]).toBe(false);
   });
 
+  it('reports an opt-out when navigator.webdriver is true', () => {
+    expect(run('/writing', {webdriver: true}).window[KEY]).toBe(true);
+    expect(run('/writing', {webdriver: false}).window[KEY]).toBe(false);
+  });
+
+  it('reports an opt-out when the localStorage key is set to 1 or true, and reflects live changes', () => {
+    const store: Record<string, string> = {};
+    const {window} = run('/writing', {storage: store});
+    expect(window[KEY]).toBe(false);
+    store[ANALYTICS_OPT_OUT_KEY] = '1';
+    expect(window[KEY]).toBe(true);
+    store[ANALYTICS_OPT_OUT_KEY] = 'true';
+    expect(window[KEY]).toBe(true);
+    store[ANALYTICS_OPT_OUT_KEY] = '0';
+    expect(window[KEY]).toBe(false);
+    store[ANALYTICS_OPT_OUT_KEY] = 'false';
+    expect(window[KEY]).toBe(false);
+  });
+
+  it('swallows localStorage access errors', () => {
+    const {window} = run('/writing', {
+      storage: () => {
+        throw new Error('SecurityError');
+      },
+    });
+    expect(window[KEY]).toBe(false);
+  });
+
   it('keeps an opt-out that was already set', () => {
-    const {window} = run('/writing', (w) => {
-      w[KEY] = true;
+    const {window} = run('/writing', {
+      setUp: (w) => {
+        w[KEY] = true;
+      },
     });
     expect(window[KEY]).toBe(true);
   });
@@ -63,16 +111,20 @@ describe('gaOptOutScript', () => {
   });
 
   it('leaves a flag that another script already controls alone', () => {
-    const {window} = run('/preview/post/x', (w) => {
-      Object.defineProperty(w, KEY, {configurable: true, get: () => 'theirs'});
+    const {window} = run('/preview/post/x', {
+      setUp: (w) => {
+        Object.defineProperty(w, KEY, {configurable: true, get: () => 'theirs'});
+      },
     });
     expect(window[KEY]).toBe('theirs');
   });
 
   it('does not throw when the flag cannot be redefined', () => {
     expect(() =>
-      run('/writing', (w) => {
-        Object.defineProperty(w, KEY, {configurable: false, writable: false, value: true});
+      run('/writing', {
+        setUp: (w) => {
+          Object.defineProperty(w, KEY, {configurable: false, writable: false, value: true});
+        },
       }),
     ).not.toThrow();
   });

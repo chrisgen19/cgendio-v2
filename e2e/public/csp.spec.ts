@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {expect, type Locator, type Page, test} from '@playwright/test';
+import {clearWebdriverFlag, stubClarity, stubGtag} from '../support/analytics';
 import {expectNoCspViolations, recordCspViolations} from '../support/csp';
 import {heroControls, startFilm} from '../support/hero';
 
@@ -32,6 +33,10 @@ const scrollThrough = async (page: Page) => {
 };
 
 test.beforeEach(async ({page}) => {
+  // Exercise GA and Clarity script-src rules under CSP while keeping both tags offline
+  await clearWebdriverFlag(page);
+  await stubGtag(page);
+  await stubClarity(page);
   await recordCspViolations(page);
   await serveCapturesLocally(page);
 });
