@@ -4,8 +4,10 @@ import {fillContactForm, uniqueToken, useOwnIp} from '../support/contact';
 const test = base.extend<{checkConsole: undefined}>({
   checkConsole: [
     async ({page}, use) => {
-      // Not for GA (the admin never loads it): any page.route turns on request interception, without which
-      // Next's cancelled RSC prefetches keep `networkidle` below from settling (~30s a test, CI run 46369440318)
+      // Any page.route turns on request interception, without which Next's cancelled RSC prefetches keep `networkidle`
+      // below from settling (~30s a test, CI run 46369440318). Keep this gtag.js route rather than a placeholder URL: GA
+      // stays off on the /contact visit below only because Playwright reports navigator.webdriver, so this also keeps
+      // that visit offline if a test here ever calls clearWebdriverFlag
       await page.route('https://www.googletagmanager.com/gtag/js**', (route) => route.fulfill({contentType: 'application/javascript', body: ''}));
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));

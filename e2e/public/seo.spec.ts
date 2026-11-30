@@ -1,5 +1,5 @@
 import {expect, type Page, test} from '@playwright/test';
-import {clearWebdriverFlag} from '../support/analytics';
+import {clearWebdriverFlag, stubClarity, stubGtag} from '../support/analytics';
 import {GA_TEST_ID} from '../support/test-env';
 
 /*
@@ -352,6 +352,9 @@ const dataLayerType = (page: Page) => page.evaluate(() => typeof (window as unkn
 for (const path of ['/', '/writing', '/writing/wordpress-news-october-2026', '/projects/access-hire', '/contact']) {
   test(`${path} loads the analytics tag`, async ({page}) => {
     await clearWebdriverFlag(page);
+    // Both tags run once webdriver is cleared; stub them so this never reaches Google or Clarity
+    await stubGtag(page);
+    await stubClarity(page);
     await page.goto(path);
     await expect(gaLoader(page)).toHaveCount(1);
     await expect(page.locator('script#ga-config')).toHaveCount(1);

@@ -51,8 +51,8 @@ export const testEnv = {
   RESEND_BASE_URL: MOCK_RESEND_URL,
   MAIL_FROM: 'Chris Diomampo <e2e@example.test>',
   NEXT_PUBLIC_SITE_URL: E2E_BASE_URL,
-  // A real-shaped id keeps analytics enabled so tests can check where its tags appear. The admin workflow fixture
-  // serves gtag.js locally; browser tests without that stub can still request the script from Google.
+  // A real-shaped id keeps analytics enabled so tests can check where its tags appear. GA and Clarity stay off under
+  // Playwright (navigator.webdriver) unless a spec calls clearWebdriverFlag, and such specs stub both tags.
   GA_MEASUREMENT_ID: GA_TEST_ID,
   // Same idea for Clarity. Specs that read its queue stub the tag (stubClarity) so the request never leaves the machine.
   CLARITY_PROJECT_ID: CLARITY_TEST_ID,

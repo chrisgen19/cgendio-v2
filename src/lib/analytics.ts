@@ -63,7 +63,9 @@ export const INTERNAL_PATTERN = `(?:^|;\\s*)${INTERNAL_COOKIE}=1(?:;|$)`;
  * defining `dataLayer`/`gtag` or loading gtag.js when the visit is opted out (`navigator.webdriver === true`,
  * `ANALYTICS_OPT_OUT_KEY` in `localStorage`, an untracked path, or an existing `ga-disable-<id>` flag). Otherwise queues `js`
  * and `config` (marking hits `traffic_type: 'internal'` when the admin cookie is present) and inserts gtag.js. `gtag`
- * is assigned to `window` explicitly so `track` can find it.
+ * is assigned to `window` explicitly so `track` can find it. An opt-out present when this runs (including a
+ * `ga-disable-<id>` of `true` set earlier by another script) lasts for that page load: gtag.js is never loaded, so
+ * setting the flag back to `false` takes effect only after a reload.
  */
 export const gaConfigScript = (measurementId: string) =>
   `${gaOptOutScript(measurementId)}(function(){var w=window,k=${JSON.stringify(`ga-disable-${measurementId}`)};` +
