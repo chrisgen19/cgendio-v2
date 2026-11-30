@@ -1,6 +1,6 @@
 import {runInNewContext} from 'node:vm';
 import {describe, expect, it} from 'vitest';
-import {crossesTrackingBoundary, GA_OPT_OUT_KEY, gaOptOutScript, isUntrackedPath} from './analytics-paths';
+import {ANALYTICS_OPT_OUT_KEY, crossesTrackingBoundary, gaOptOutScript, isUntrackedPath} from './analytics-paths';
 
 describe('isUntrackedPath', () => {
   it.each(['/admin', '/admin/', '/admin/projects/abc', '/preview/post/a-draft', '/sign-in', '/sign-in/'])('%s is untracked', (path) => {
@@ -72,13 +72,13 @@ describe('gaOptOutScript', () => {
     const store: Record<string, string> = {};
     const {window} = run('/writing', {storage: store});
     expect(window[KEY]).toBe(false);
-    store[GA_OPT_OUT_KEY] = '1';
+    store[ANALYTICS_OPT_OUT_KEY] = '1';
     expect(window[KEY]).toBe(true);
-    store[GA_OPT_OUT_KEY] = 'true';
+    store[ANALYTICS_OPT_OUT_KEY] = 'true';
     expect(window[KEY]).toBe(true);
-    store[GA_OPT_OUT_KEY] = '0';
+    store[ANALYTICS_OPT_OUT_KEY] = '0';
     expect(window[KEY]).toBe(false);
-    store[GA_OPT_OUT_KEY] = 'false';
+    store[ANALYTICS_OPT_OUT_KEY] = 'false';
     expect(window[KEY]).toBe(false);
   });
 

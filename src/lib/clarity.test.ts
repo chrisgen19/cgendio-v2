@@ -1,6 +1,6 @@
 import {runInNewContext} from 'node:vm';
 import {describe, expect, it} from 'vitest';
-import {GA_OPT_OUT_KEY, INTERNAL_COOKIE} from './analytics';
+import {ANALYTICS_OPT_OUT_KEY, INTERNAL_COOKIE} from './analytics';
 import {CLARITY_READY, clarityPageTags, clarityScript} from './clarity';
 
 const ID = 'zc88qmno9y';
@@ -63,11 +63,11 @@ describe('clarityScript', () => {
   });
 
   it.each(['1', 'true'])('loads nothing when localStorage opt-out is %j', (value) => {
-    expect(run({storage: {[GA_OPT_OUT_KEY]: value}})).toEqual({inserted: [], queued: [], dispatched: []});
+    expect(run({storage: {[ANALYTICS_OPT_OUT_KEY]: value}})).toEqual({inserted: [], queued: [], dispatched: []});
   });
 
   it.each(['0', 'false', ''])('still loads Clarity when localStorage opt-out is %j', (value) => {
-    expect(run({storage: {[GA_OPT_OUT_KEY]: value}}).inserted).toHaveLength(1);
+    expect(run({storage: {[ANALYTICS_OPT_OUT_KEY]: value}}).inserted).toHaveLength(1);
   });
 
   it('still loads Clarity when reading localStorage throws', () => {

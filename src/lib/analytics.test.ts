@@ -1,6 +1,6 @@
 import {runInNewContext} from 'node:vm';
 import {afterEach, describe, expect, it} from 'vitest';
-import {GA_OPT_OUT_KEY, gaConfigScript, INTERNAL_COOKIE, internalCookie, track, trackParams} from './analytics';
+import {ANALYTICS_OPT_OUT_KEY, gaConfigScript, INTERNAL_COOKIE, internalCookie, track, trackParams} from './analytics';
 
 const ID = 'G-TEST000000';
 
@@ -130,7 +130,7 @@ describe('gaConfigScript', () => {
   });
 
   it.each(['1', 'true'])('skips defining gtag and loading gtag.js when localStorage opt-out is %j', (value) => {
-    const {window, queued, inserted} = run({storage: {[GA_OPT_OUT_KEY]: value}});
+    const {window, queued, inserted} = run({storage: {[ANALYTICS_OPT_OUT_KEY]: value}});
     expect(window[`ga-disable-${ID}`]).toBe(true);
     expect(window.gtag).toBeUndefined();
     expect(window.dataLayer).toBeUndefined();
@@ -139,7 +139,7 @@ describe('gaConfigScript', () => {
   });
 
   it.each(['0', 'false', ''])('keeps tracking when localStorage opt-out is %j', (value) => {
-    const {queued, inserted} = run({storage: {[GA_OPT_OUT_KEY]: value}});
+    const {queued, inserted} = run({storage: {[ANALYTICS_OPT_OUT_KEY]: value}});
     expect(queued.find(([command]) => command === 'config')).toEqual(['config', ID, {}]);
     expect(inserted).toHaveLength(1);
   });

@@ -11,7 +11,7 @@ import {TrackClicks} from './track-clicks';
  * history changes, not here. next/script keys the inline script by id, so moving between pages runs it once.
  *
  * The inline script installs GA's opt-out accessor (window['ga-disable-<id>']) and skips defining gtag or injecting
- * gtag.js when `navigator.webdriver` is true (Playwright/automation), when `cg_ga_opt_out` is set in `localStorage`, or
+ * gtag.js when `navigator.webdriver` is true (Playwright/automation), when `cg_analytics_opt_out` is set in `localStorage`, or
  * on an untracked path. Once loaded, the accessor keeps checking the URL and opt-out state before every hit (see
  * gaOptOutScript). For non-opted-out visits, the config marks the owner's browser as internal traffic via the admin
  * cookie (see gaConfigScript), and TrackClicks sends the `data-track` events.

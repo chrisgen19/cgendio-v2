@@ -163,7 +163,7 @@ test.describe('opt-out guards', () => {
 
   test('the localStorage opt-out skips Clarity', async ({page}) => {
     await clearWebdriverFlag(page);
-    await page.addInitScript(() => localStorage.setItem('cg_ga_opt_out', '1'));
+    await page.addInitScript(() => localStorage.setItem('cg_analytics_opt_out', '1'));
     await page.goto('/contact');
     await expect(page.locator('script#clarity-config')).toHaveCount(1);
     await expect(tag(page)).toHaveCount(0);

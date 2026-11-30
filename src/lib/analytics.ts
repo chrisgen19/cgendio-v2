@@ -1,6 +1,6 @@
-import {GA_OPT_OUT_KEY, gaOptOutScript} from './analytics-paths';
+import {ANALYTICS_OPT_OUT_KEY, gaOptOutScript, OPTED_OUT_FN} from './analytics-paths';
 
-export {GA_OPT_OUT_KEY};
+export {ANALYTICS_OPT_OUT_KEY};
 
 type Params = Record<string, string>;
 type Gtag = (command: 'event', name: string, params: Params) => void;
@@ -60,15 +60,13 @@ export const INTERNAL_PATTERN = `(?:^|;\\s*)${INTERNAL_COOKIE}=1(?:;|$)`;
 /**
  * The inline script that sets up GA4 and injects gtag.js: installs the opt-out accessor first, then bails out before
  * defining `dataLayer`/`gtag` or loading gtag.js when the visit is opted out (`navigator.webdriver === true`,
- * `GA_OPT_OUT_KEY` in `localStorage`, an untracked path, or an existing `ga-disable-<id>` flag). Otherwise queues `js`
+ * `ANALYTICS_OPT_OUT_KEY` in `localStorage`, an untracked path, or an existing `ga-disable-<id>` flag). Otherwise queues `js`
  * and `config` (marking hits `traffic_type: 'internal'` when the admin cookie is present) and inserts gtag.js. `gtag`
  * is assigned to `window` explicitly so `track` can find it.
  */
 export const gaConfigScript = (measurementId: string) =>
-  `${gaOptOutScript(measurementId)}(function(){var w=window,k=${JSON.stringify(`ga-disable-${measurementId}`)},s=${JSON.stringify(GA_OPT_OUT_KEY)};` +
-  'var o=w[k]===true||(typeof navigator!=="undefined"&&navigator.webdriver===true);' +
-  'if(!o){try{var v=typeof localStorage!=="undefined"&&localStorage.getItem(s);o=v==="1"||v==="true"}catch(e){}}' +
-  'if(o)return;' +
+  `${gaOptOutScript(measurementId)}(function(){var w=window,k=${JSON.stringify(`ga-disable-${measurementId}`)};` +
+  `if(w[k]===true||(${OPTED_OUT_FN})())return;` +
   'w.dataLayer=w.dataLayer||[];w.gtag=function(){w.dataLayer.push(arguments)};' +
   `w.gtag('js',new Date());w.gtag('config',${JSON.stringify(measurementId)},new RegExp(${JSON.stringify(INTERNAL_PATTERN)}).test(document.cookie)?{traffic_type:'internal'}:{});` +
   `var t=document.createElement('script');t.async=true;t.src=${JSON.stringify(`https://www.googletagmanager.com/gtag/js?id=${measurementId}`)};` +

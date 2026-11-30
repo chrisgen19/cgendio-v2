@@ -98,7 +98,7 @@ test.describe('opt-out guards', () => {
 
   test('the localStorage opt-out skips gtag and never loads gtag.js', async ({page}) => {
     await clearWebdriverFlag(page);
-    await page.addInitScript(() => localStorage.setItem('cg_ga_opt_out', '1'));
+    await page.addInitScript(() => localStorage.setItem('cg_analytics_opt_out', '1'));
     await page.goto('/');
     await expect(page.locator('script#ga-config')).toHaveCount(1);
     await expect.poll(() => gaState(page)).toEqual({disabled: true, gtag: 'undefined', dataLayer: 'undefined'});
