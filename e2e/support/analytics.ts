@@ -4,6 +4,15 @@ import type {Page} from '@playwright/test';
 type GtagCall = [string, ...unknown[]];
 
 /**
+ * Overrides `navigator.webdriver` to `false` for tests that assert normal-visitor analytics behaviour under Playwright
+ * (`gaConfigScript` and `clarityScript` both skip tracking when `navigator.webdriver` is true).
+ */
+export const clearWebdriverFlag = (page: Page) =>
+  page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', {configurable: true, get: () => false});
+  });
+
+/**
  * Serves an empty gtag.js, so tests never call Google and the queue stays readable: the real library would drain
  * window.dataLayer and send beacons. Our inline config script still defines gtag and queues every call.
  */

@@ -1,6 +1,6 @@
 import {runInNewContext} from 'node:vm';
 import {afterEach, describe, expect, it} from 'vitest';
-import {gaConfigScript, INTERNAL_COOKIE, internalCookie, track, trackParams} from './analytics';
+import {GA_OPT_OUT_KEY, gaConfigScript, INTERNAL_COOKIE, internalCookie, track, trackParams} from './analytics';
 
 const ID = 'G-TEST000000';
 
@@ -78,30 +78,99 @@ describe('internalCookie', () => {
 });
 
 describe('gaConfigScript', () => {
-  /** Runs the config script against a fake browser and returns what it queued for gtag.js. */
-  const run = (cookie: string) => {
-    const window: Record<string, unknown> = {};
-    const context = {window, location: {pathname: '/'}, document: {cookie}};
-    runInNewContext(gaConfigScript(ID), context);
-    return (window.dataLayer as IArguments[]).map((entry) => Array.from(entry));
+  type RunOptions = {
+    cookie?: string;
+    pathname?: string;
+    webdriver?: boolean;
+    storage?: Record<string, string> | (() => never);
+    setUp?: (window: Record<string, unknown>) => void;
   };
 
-  it('configures the measurement id with no traffic type for a visitor', () => {
-    expect(run('theme=dark').find(([command]) => command === 'config')).toEqual(['config', ID, {}]);
+  /** Runs the config script against a fake browser and returns what it queued for gtag.js and injected into the DOM. */
+  const run = ({cookie = '', pathname = '/', webdriver = false, storage = {}, setUp}: RunOptions = {}) => {
+    const inserted: Array<{src?: string; async?: boolean}> = [];
+    const firstScript = {parentNode: {insertBefore: (tag: {src?: string; async?: boolean}) => inserted.push(tag)}};
+    const document = {cookie, createElement: () => ({}), getElementsByTagName: () => [firstScript]};
+    const window: Record<string, unknown> = {};
+    setUp?.(window);
+    const context: Record<string, unknown> = {window, location: {pathname}, document, navigator: {webdriver}};
+    if (typeof storage === 'function') {
+      Object.defineProperty(context, 'localStorage', {get: storage});
+    } else {
+      context.localStorage = {getItem: (key: string) => storage[key] ?? null};
+    }
+    runInNewContext(gaConfigScript(ID), context);
+    const queued = ((window.dataLayer as IArguments[] | undefined) ?? []).map((entry) => Array.from(entry));
+    return {window, queued, inserted};
+  };
+
+  it('configures the measurement id and injects gtag.js for a normal visitor', () => {
+    const {queued, inserted} = run({cookie: 'theme=dark'});
+    expect(queued.find(([command]) => command === 'config')).toEqual(['config', ID, {}]);
+    expect(inserted).toEqual([{async: true, src: `https://www.googletagmanager.com/gtag/js?id=${ID}`}]);
   });
 
   it('marks the traffic internal when the admin cookie is there', () => {
-    expect(run(`theme=dark; ${INTERNAL_COOKIE}=1`).find(([command]) => command === 'config')).toEqual(['config', ID, {traffic_type: 'internal'}]);
+    const {queued} = run({cookie: `theme=dark; ${INTERNAL_COOKIE}=1`});
+    expect(queued.find(([command]) => command === 'config')).toEqual(['config', ID, {traffic_type: 'internal'}]);
   });
 
   it('does not match a cookie whose name only ends the same way', () => {
-    expect(run(`x${INTERNAL_COOKIE}=1`).find(([command]) => command === 'config')).toEqual(['config', ID, {}]);
+    const {queued} = run({cookie: `x${INTERNAL_COOKIE}=1`});
+    expect(queued.find(([command]) => command === 'config')).toEqual(['config', ID, {}]);
   });
 
-  it('still installs the opt-out for untracked pages', () => {
-    const window: Record<string, unknown> = {};
-    const location = {pathname: '/admin'};
-    runInNewContext(gaConfigScript(ID), {window, location, document: {cookie: ''}});
+  it('skips defining gtag and loading gtag.js when navigator.webdriver is true', () => {
+    const {window, queued, inserted} = run({webdriver: true});
     expect(window[`ga-disable-${ID}`]).toBe(true);
+    expect(window.gtag).toBeUndefined();
+    expect(window.dataLayer).toBeUndefined();
+    expect(queued).toEqual([]);
+    expect(inserted).toEqual([]);
+  });
+
+  it.each(['1', 'true'])('skips defining gtag and loading gtag.js when localStorage opt-out is %j', (value) => {
+    const {window, queued, inserted} = run({storage: {[GA_OPT_OUT_KEY]: value}});
+    expect(window[`ga-disable-${ID}`]).toBe(true);
+    expect(window.gtag).toBeUndefined();
+    expect(window.dataLayer).toBeUndefined();
+    expect(queued).toEqual([]);
+    expect(inserted).toEqual([]);
+  });
+
+  it.each(['0', 'false', ''])('keeps tracking when localStorage opt-out is %j', (value) => {
+    const {queued, inserted} = run({storage: {[GA_OPT_OUT_KEY]: value}});
+    expect(queued.find(([command]) => command === 'config')).toEqual(['config', ID, {}]);
+    expect(inserted).toHaveLength(1);
+  });
+
+  it('still tracks normal visitors when reading localStorage throws', () => {
+    const {queued, inserted} = run({
+      storage: () => {
+        throw new Error('SecurityError');
+      },
+    });
+    expect(queued.find(([command]) => command === 'config')).toEqual(['config', ID, {}]);
+    expect(inserted).toHaveLength(1);
+  });
+
+  it('installs the opt-out and skips gtag on untracked pages', () => {
+    const {window, queued, inserted} = run({pathname: '/admin'});
+    expect(window[`ga-disable-${ID}`]).toBe(true);
+    expect(window.gtag).toBeUndefined();
+    expect(queued).toEqual([]);
+    expect(inserted).toEqual([]);
+  });
+
+  it('still skips gtag for webdriver even when another script owns ga-disable-<id>', () => {
+    const {window, queued, inserted} = run({
+      webdriver: true,
+      setUp: (w) => {
+        Object.defineProperty(w, `ga-disable-${ID}`, {configurable: true, get: () => false});
+      },
+    });
+    expect(window.gtag).toBeUndefined();
+    expect(queued).toEqual([]);
+    expect(inserted).toEqual([]);
   });
 });

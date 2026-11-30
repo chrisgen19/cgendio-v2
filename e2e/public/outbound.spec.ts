@@ -1,5 +1,5 @@
 import {expect, type Page, test} from '@playwright/test';
-import {gaEvents, stubGtag, waitForGtag} from '../support/analytics';
+import {clearWebdriverFlag, gaEvents, stubGtag, waitForGtag} from '../support/analytics';
 import {NO_TOUR_SLUG} from '../support/test-env';
 
 /*
@@ -52,6 +52,7 @@ test('robots.txt keeps crawlers out of /out/ without blocking other paths that s
 
 test.describe('following a live-site link records live_site_click with the project and kind of link', () => {
   test.beforeEach(async ({page}) => {
+    await clearWebdriverFlag(page);
     await stubGtag(page);
     // Keep the visit on this page so the queued event stays readable; the click still reaches the tracking listener
     await page.addInitScript(() => {
