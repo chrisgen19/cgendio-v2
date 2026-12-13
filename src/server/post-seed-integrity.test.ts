@@ -13,6 +13,28 @@ const WP_7_2_SLUG = 'wordpress-7-2-gutenberg-developer-guide';
 const bodyPath = (slug: string) => new URL(`../../prisma/seed-data/posts/${slug}.md`, import.meta.url);
 const withBodies = posts.filter((post) => existsSync(bodyPath(post.slug)));
 
+/**
+ * The guarded post metadata updates in a migration folder: each `UPDATE "posts" SET <field> = <to>, updated_at = ...
+ * WHERE slug = ... AND <field> = <from>`, with SQL quoting undone and updated_at as an ISO string.
+ */
+const readMigrationUpdates = (folder: string) => {
+  const sql = readFileSync(new URL(`../../prisma/migrations/${folder}/migration.sql`, import.meta.url), 'utf8');
+  const unquote = (value: string) => value.replaceAll("''", "'");
+  return [
+    ...sql.matchAll(
+      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = TIMESTAMP '([^']+)'\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
+    ),
+  ].map(([, field, to = '', updatedAt = '', slug = '', from = '']) => ({
+    field: field as 'title' | 'excerpt',
+    from: unquote(from),
+    to: unquote(to),
+    updatedAt: `${updatedAt.replace(' ', 'T')}.000Z`,
+    slug,
+  }));
+};
+
+const NEON_CTR_MIGRATION = '20261213015342_post_gemini_4_neon_ctr_metadata';
+
 /** Every em or en dash in `text`. CLAUDE.md bans both in anything written for the site. */
 export const findDashes = (text: string) => text.match(/[–—]/g) ?? [];
 
@@ -93,14 +115,14 @@ describe('the Gemini 4 Neon post', () => {
 
   it('is seeded as published, with the publish timestamp and SEO metadata revision timestamp', () => {
     expect(post?.status).toBe('PUBLISHED');
-    expect(post).toMatchObject({publishedAt: '2026-11-22T14:04:58.003Z', updatedAt: '2026-11-29T04:59:30.000Z'});
+    expect(post).toMatchObject({publishedAt: '2026-11-22T14:04:58.003Z', updatedAt: '2026-12-13T01:53:42.000Z'});
   });
 
   it('carries the agreed title, tag and excerpt', () => {
-    expect(post?.title).toBe('Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks');
+    expect(post?.title).toBe('Gemini 4 Neon vs Carbon vs Hydrogen vs Argon: which to use');
     expect(post?.tag).toBe('AI workflow');
     expect(post?.excerpt).toBe(
-      'Gemini 4 Neon ($3/$15, paid tier only) vs Carbon, Hydrogen and Argon: per-task cost, coding benchmarks, API changes and which Gemini 4 model to pick.',
+      "Which Gemini 4 model should you use? Neon, Carbon, Hydrogen and Argon compared on price, benchmarks, speed and cost per task, and the one I'd pick.",
     );
   });
 
@@ -110,19 +132,7 @@ describe('the Gemini 4 Neon post', () => {
 });
 
 describe('Gemini 4 SEO metadata migration', () => {
-  const sql = readFileSync(new URL('../../prisma/migrations/20261129045930_post_gemini_4_seo_metadata/migration.sql', import.meta.url), 'utf8');
-  const unquote = (value: string) => value.replaceAll("''", "'");
-  const updates = [
-    ...sql.matchAll(
-      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = TIMESTAMP '([^']+)'\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
-    ),
-  ].map(([, field, to = '', updatedAt = '', slug = '', from = '']) => ({
-    field: field as 'title' | 'excerpt',
-    from: unquote(from),
-    to: unquote(to),
-    updatedAt: `${updatedAt.replace(' ', 'T')}.000Z`,
-    slug,
-  }));
+  const updates = readMigrationUpdates('20261129045930_post_gemini_4_seo_metadata');
 
   const previousMetadata: Record<string, {title: string; excerpt: string}> = {
     'gemini-4-neon-developer-guide': {
@@ -137,10 +147,18 @@ describe('Gemini 4 SEO metadata migration', () => {
     },
   };
 
-  it('guards on the previous values and updates both Gemini 4 guides to match their seeded title, excerpt and updatedAt', () => {
+  // The Neon values were replaced again by a later migration, so they must match what that one guards on instead
+  const later = readMigrationUpdates(NEON_CTR_MIGRATION);
+
+  it('guards on the previous values and updates both Gemini 4 guides to their seeded values, or to what a later migration guards on', () => {
     expect(updates).toHaveLength(4);
     for (const {slug, field, from, to, updatedAt} of updates) {
       expect(from, `${slug} previous ${field}`).toBe(previousMetadata[slug]?.[field]);
+      const next = later.find((candidate) => candidate.slug === slug && candidate.field === field);
+      if (next) {
+        expect(next.from, `${slug} ${field} chains into ${NEON_CTR_MIGRATION}`).toBe(to);
+        continue;
+      }
       const seeded = posts.find((candidate) => candidate.slug === slug);
       expect(seeded?.[field], `${slug} ${field}`).toBe(to);
       expect(seeded?.updatedAt, `${slug} updatedAt`).toBe(updatedAt);
@@ -191,19 +209,7 @@ describe('the WordPress 7.2 and Gutenberg post', () => {
 });
 
 describe('remaining posts SEO metadata migration', () => {
-  const sql = readFileSync(new URL('../../prisma/migrations/20261129060330_post_remaining_seo_metadata/migration.sql', import.meta.url), 'utf8');
-  const unquote = (value: string) => value.replaceAll("''", "'");
-  const updates = [
-    ...sql.matchAll(
-      /UPDATE "posts"\s+SET "(title|excerpt)" = '((?:[^']|'')+)',\s+"updated_at" = TIMESTAMP '([^']+)'\s+WHERE "slug" = '([^']+)'\s+AND "\1" = '((?:[^']|'')+)';/g,
-    ),
-  ].map(([, field, to = '', updatedAt = '', slug = '', from = '']) => ({
-    field: field as 'title' | 'excerpt',
-    from: unquote(from),
-    to: unquote(to),
-    updatedAt: `${updatedAt.replace(' ', 'T')}.000Z`,
-    slug,
-  }));
+  const updates = readMigrationUpdates('20261129060330_post_remaining_seo_metadata');
 
   const previousMetadata: Record<string, {title: string; excerpt: string}> = {
     'wordpress-7-2-gutenberg-developer-guide': {
@@ -235,6 +241,26 @@ describe('remaining posts SEO metadata migration', () => {
       const seeded = posts.find((candidate) => candidate.slug === slug);
       expect(seeded?.[field], `${slug} ${field}`).toBe(to);
       expect(seeded?.updatedAt, `${slug} updatedAt`).toBe(updatedAt);
+    }
+  });
+});
+
+describe('Gemini 4 Neon CTR metadata migration', () => {
+  const updates = readMigrationUpdates(NEON_CTR_MIGRATION);
+
+  it('guards on the previous Neon title and excerpt and updates them to the seeded values and updatedAt', () => {
+    const previous = {
+      title: 'Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks',
+      excerpt:
+        'Gemini 4 Neon ($3/$15, paid tier only) vs Carbon, Hydrogen and Argon: per-task cost, coding benchmarks, API changes and which Gemini 4 model to pick.',
+    };
+    expect(updates).toHaveLength(2);
+    const seeded = posts.find((candidate) => candidate.slug === NEON_SLUG);
+    for (const {slug, field, from, to, updatedAt} of updates) {
+      expect(slug).toBe(NEON_SLUG);
+      expect(from, `previous ${field}`).toBe(previous[field]);
+      expect(seeded?.[field], field).toBe(to);
+      expect(seeded?.updatedAt, 'updatedAt').toBe(updatedAt);
     }
   });
 });

@@ -33,13 +33,13 @@ export const posts: SeedPost[] = [
   },
   {
     slug: 'gemini-4-neon-developer-guide',
-    title: 'Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks',
+    title: 'Gemini 4 Neon vs Carbon vs Hydrogen vs Argon: which to use',
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-22T14:04:58.003Z',
-    updatedAt: '2026-11-29T04:59:30.000Z',
+    updatedAt: '2026-12-13T01:53:42.000Z',
     excerpt:
-      'Gemini 4 Neon ($3/$15, paid tier only) vs Carbon, Hydrogen and Argon: per-task cost, coding benchmarks, API changes and which Gemini 4 model to pick.',
+      "Which Gemini 4 model should you use? Neon, Carbon, Hydrogen and Argon compared on price, benchmarks, speed and cost per task, and the one I'd pick.",
   },
   {
     slug: 'gemini-4-hydrogen-developer-guide',
