@@ -34,6 +34,8 @@ const readMigrationUpdates = (folder: string) => {
 };
 
 const NEON_CTR_MIGRATION = '20261213015342_post_gemini_4_neon_ctr_metadata';
+const HYDROGEN_CTR_MIGRATION = '20261213021135_post_gemini_4_hydrogen_ctr_metadata';
+const HYDROGEN_SLUG = 'gemini-4-hydrogen-developer-guide';
 
 /** Every em or en dash in `text`. CLAUDE.md bans both in anything written for the site. */
 export const findDashes = (text: string) => text.match(/[–—]/g) ?? [];
@@ -147,8 +149,8 @@ describe('Gemini 4 SEO metadata migration', () => {
     },
   };
 
-  // The Neon values were replaced again by a later migration, so they must match what that one guards on instead
-  const later = readMigrationUpdates(NEON_CTR_MIGRATION);
+  // Both guides were retitled again by later migrations, so their values must match what those guard on instead
+  const later = [NEON_CTR_MIGRATION, HYDROGEN_CTR_MIGRATION].flatMap((folder) => readMigrationUpdates(folder).map((update) => ({...update, folder})));
 
   it('guards on the previous values and updates both Gemini 4 guides to their seeded values, or to what a later migration guards on', () => {
     expect(updates).toHaveLength(4);
@@ -156,7 +158,7 @@ describe('Gemini 4 SEO metadata migration', () => {
       expect(from, `${slug} previous ${field}`).toBe(previousMetadata[slug]?.[field]);
       const next = later.find((candidate) => candidate.slug === slug && candidate.field === field);
       if (next) {
-        expect(next.from, `${slug} ${field} chains into ${NEON_CTR_MIGRATION}`).toBe(to);
+        expect(next.from, `${slug} ${field} chains into ${next.folder}`).toBe(to);
         continue;
       }
       const seeded = posts.find((candidate) => candidate.slug === slug);
@@ -258,6 +260,27 @@ describe('Gemini 4 Neon CTR metadata migration', () => {
     const seeded = posts.find((candidate) => candidate.slug === NEON_SLUG);
     for (const {slug, field, from, to, updatedAt} of updates) {
       expect(slug).toBe(NEON_SLUG);
+      expect(from, `previous ${field}`).toBe(previous[field]);
+      expect(seeded?.[field], field).toBe(to);
+      expect(seeded?.updatedAt, 'updatedAt').toBe(updatedAt);
+    }
+  });
+});
+
+describe('Gemini 4 Hydrogen CTR metadata migration', () => {
+  const updates = readMigrationUpdates(HYDROGEN_CTR_MIGRATION);
+
+  it('guards on the previous Hydrogen title and excerpt and updates them to the seeded values and updatedAt', () => {
+    const previous = {
+      title: 'Gemini 4 Hydrogen: features, pricing and speed vs 3.8 Flash',
+      excerpt:
+        'Google Gemini 4 Hydrogen features, pricing ($1.50/$7.50, free tier) and speed vs 3.8 Flash, Argon and Haiku 5.5, plus Search and Next.js AI SDK code.',
+    };
+    expect(updates).toHaveLength(2);
+    const seeded = posts.find((candidate) => candidate.slug === HYDROGEN_SLUG);
+    expect(seeded).toMatchObject({title: 'Is Gemini 4 Hydrogen good? Speed, benchmarks and pricing', publishedAt: '2026-11-14T03:44:29.753Z'});
+    for (const {slug, field, from, to, updatedAt} of updates) {
+      expect(slug).toBe(HYDROGEN_SLUG);
       expect(from, `previous ${field}`).toBe(previous[field]);
       expect(seeded?.[field], field).toBe(to);
       expect(seeded?.updatedAt, 'updatedAt').toBe(updatedAt);

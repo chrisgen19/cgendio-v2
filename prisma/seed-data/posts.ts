@@ -43,13 +43,13 @@ export const posts: SeedPost[] = [
   },
   {
     slug: 'gemini-4-hydrogen-developer-guide',
-    title: 'Gemini 4 Hydrogen: features, pricing and speed vs 3.8 Flash',
+    title: 'Is Gemini 4 Hydrogen good? Speed, benchmarks and pricing',
     tag: 'AI workflow',
     status: 'PUBLISHED',
     publishedAt: '2026-11-14T03:44:29.753Z',
-    updatedAt: '2026-11-29T04:59:30.000Z',
+    updatedAt: '2026-12-13T02:11:35.000Z',
     excerpt:
-      'Google Gemini 4 Hydrogen features, pricing ($1.50/$7.50, free tier) and speed vs 3.8 Flash, Argon and Haiku 5.5, plus Search and Next.js AI SDK code.',
+      "Gemini 4 Hydrogen benchmarks, speed (180 tokens/s) and price ($1.50/$7.50, free tier) vs 3.8 Flash, Argon and Haiku 5.5, and when I'd pick it.",
   },
   {
     slug: 'claude-fable-5-2-developer-guide',
