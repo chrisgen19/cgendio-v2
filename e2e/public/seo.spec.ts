@@ -232,7 +232,7 @@ test('the title suffix on an inner page is the name', async ({page}) => {
 
 test('a post title of 60 characters or fewer keeps the brand suffix', async ({page}) => {
   for (const [path, title] of [
-    ['/writing/gemini-4-neon-developer-guide', 'Gemini 4 Neon vs Carbon and Hydrogen: pricing and benchmarks'],
+    ['/writing/gemini-4-neon-developer-guide', 'Gemini 4 Neon vs Carbon vs Hydrogen vs Argon: which to use'],
     ['/writing/gpt-6-2-astra-sol-developer-guide', 'GPT-6.2 Astra vs Sol: pricing, benchmarks and Responses API'],
   ]) {
     const html = (await (await page.goto(path ?? '/'))?.text()) ?? '';
